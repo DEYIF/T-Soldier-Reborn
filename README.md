@@ -1,21 +1,39 @@
-# T-Soldier Reborn
+# 魔王城夜班
 
-2022 年 C++/Qt 2D 动作冒险小游戏 [**T-Soldier**](https://deyif.github.io/T-Soldier/) 的 2026 年 3D 黏土箱庭重制版。
+[在线试玩](https://deyif.github.io/castle-night-shift/) · [个人主页](https://deyif.github.io/)
 
-在线试玩：[https://deyif.github.io/T-Soldier-Reborn/](https://deyif.github.io/T-Soldier-Reborn/)  
-返回个人主页：[https://deyif.github.io/](https://deyif.github.io/)
+每晚，门卫们倒在勇者的剑下。清洁工桶仔负责把他们扫进回收斗，等复生舱「叮」一声，大家就能继续上班。
 
-## 核心特性
+今晚，管子里传来三声敲门声。
 
-- **3D 黏土箱庭画风**：Three.js + React Three Fiber + Drei + Postprocessing 打造微缩模型质感与实时软阴影。
-- **现代动作手感**：`WASD` 360° 移动与防卡墙碰撞滑动、`Space` 翻滚闪避、打击顿帧、屏幕微震与 Web Audio 合成音效。
-- **三武器灵魂传承**：大师剑（三连斩）、古代兵装枪（隔坑穿透突刺）、清洁拖把（清扫怪物残骸回精力回血）。
-- **多主题可扩展关卡**：内置第 1 关「迷雾草地」与第 2 关「炽火地牢」，新增关卡指南见 [LEVEL_DESIGN_GUIDE.md](LEVEL_DESIGN_GUIDE.md)。
+![桶仔和复生大厅](docs/night-shift.jpg)
 
-## 本地运行
+## 第一张工单 · 复生管道
 
-```bash
-npm install
+俯视角黏土动作冒险原型。六个区域共享一张地图，走完一圈可以从另一侧打开大厅的北门。按 M 查看已经走过的路。交班后可以继续探索。
+
+| 操作 | 键位 |
+| --- | --- |
+| 移动 | WASD 或方向键 |
+| 挥扫、攻击、吸附 | F 或鼠标左键 |
+| 互动、翻页 | E |
+| 翻滚 | 空格 |
+| 拧水夹甩胶 | Q 或鼠标右键 |
+| 检修地图、暂停 | M、Esc |
+
+移动鼠标可以 360° 转身，边走边向任意方向挥扫或甩胶。WASD 只控制走位。纯键盘操作时保留近距离自动瞄准。进度保存在当前浏览器本地，文件版与网页地址的存档分开。选择「重新开班」会有一次确认。
+
+## 运行
+
+使用支持 WebGL 2 的桌面浏览器。开发和测试推荐 Node.js 24。
+
+```sh
+npm ci
 npm run dev
-npm run build
+npm test
+npm run offline
 ```
+
+- `npm run build` 进行类型检查并构建静态站点到 `dist/`，可以托管到子目录。
+- `npm run offline` 会重新构建站点，并额外生成可直接打开的 `offline/魔王城夜班.html`。模型、音效和材质均在本地生成。
+- [地图设计与试玩检查](LEVEL_DESIGN_GUIDE.md) 含路线和机关解法。

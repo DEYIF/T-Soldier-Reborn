@@ -1,72 +1,39 @@
-import type { ParsedLevel } from '../levels';
+import { areaAt, coils, gates, intake, reviver, type GateId, type Point } from '../levels/layout.ts'
 
-const BLOCKING_TILES = new Set(['stone', 'hole', 'chest', 'sign', 'marine', 'torch']);
-
-/**
- * 检查圆心 (x, z) 半径 radius 是否与不可通行格子发生碰撞
- */
-export function collidesWithWorld(
-  x: number,
-  z: number,
-  radius: number,
-  parsed: ParsedLevel
-): boolean {
-  if (x - radius < -0.45 || x + radius > parsed.cols - 0.55) return true;
-  if (z - radius < -0.45 || z + radius > parsed.rows - 0.55) return true;
-
-  const minTx = Math.max(0, Math.floor(x - radius + 0.5));
-  const maxTx = Math.min(parsed.cols - 1, Math.floor(x + radius + 0.5));
-  const minTz = Math.max(0, Math.floor(z - radius + 0.5));
-  const maxTz = Math.min(parsed.rows - 1, Math.floor(z + radius + 0.5));
-
-  for (let tz = minTz; tz <= maxTz; tz++) {
-    for (let tx = minTx; tx <= maxTx; tx++) {
-      const tile = parsed.tiles[tz]?.[tx];
-      if (!tile || !BLOCKING_TILES.has(tile)) continue;
-
-      const closestX = Math.max(tx - 0.48, Math.min(x, tx + 0.48));
-      const closestZ = Math.max(tz - 0.48, Math.min(z, tz + 0.48));
-      const dx = x - closestX;
-      const dz = z - closestZ;
-      if (dx * dx + dz * dz < radius * radius) {
-        return true;
-      }
-    }
-  }
-  return false;
+export type Doors = Record<GateId, boolean>
+export function distance(a: Point, b: Point) {
+  return Math.hypot(a.x - b.x, a.z - b.z)
 }
 
-/**
- * 平滑轴分离滑行移动，绝不卡墙角
- */
-export function moveWithSlide(
-  x: number,
-  z: number,
-  dx: number,
-  dz: number,
-  radius: number,
-  parsed: ParsedLevel
-): { x: number; z: number } {
-  let nx = x;
-  let nz = z;
-
-  if (!collidesWithWorld(nx + dx, nz, radius, parsed)) {
-    nx += dx;
+const obstacles = [
+  ...coils.map((p) => ({ ...p, r: 0.52 })),
+  { ...intake, r: 0.53 },
+  ...[-0.65, 0, 0.65].map((d) => ({ x: reviver.x + d, z: reviver.z, r: 0.81 })),
+]
+export function blocked(x: number, z: number, doors: Doors, r = 0.34) {
+  if (!areaAt(x - r, z - r) || !areaAt(x + r, z - r) || !areaAt(x - r, z + r) || !areaAt(x + r, z + r))
+    return true
+  for (const g of gates) {
+    if (doors[g.id]) continue
+    const dx = Math.abs(x - g.x),
+      dz = Math.abs(z - g.z)
+    if ((g.side ? dx : dz) < 0.22 + r && (g.side ? dz : dx) < 1.6 + r) return true
   }
-  if (!collidesWithWorld(nx, nz + dz, radius, parsed)) {
-    nz += dz;
-  }
-
-  return { x: nx, z: nz };
+  return obstacles.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (r + o.r) ** 2)
 }
 
-export function angleDiff(a: number, b: number): number {
-  let d = b - a;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  return d;
+export function move(p: Point, dx: number, dz: number, doors: Doors) {
+  // Substeps keep a long knockback or roll from passing through narrow gates.
+  const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / 0.15)
+  for (let i = 0; i < n; i++) {
+    if (!blocked(p.x + dx / n, p.z, doors)) p.x += dx / n
+    if (!blocked(p.x, p.z + dz / n, doors)) p.z += dz / n
+  }
 }
-
-export function lerpAngle(a: number, b: number, t: number): number {
-  return a + angleDiff(a, b) * t;
+export function clearLine(a: Point, b: Point, doors: Doors) {
+  const n = Math.ceil(distance(a, b) * 6)
+  for (let i = 1; i < n; i++) {
+    if (blocked(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, doors, 0.05)) return false
+  }
+  return true
 }

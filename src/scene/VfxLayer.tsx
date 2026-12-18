@@ -1,84 +1,119 @@
-import React, { useState } from 'react';
-import { Html } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
-import { useGameStore } from '../game/store';
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as T from 'three'
+import type { Shift } from '../game/shift'
+import type { Point } from '../levels/layout'
 
-export const VfxLayer: React.FC = () => {
-  const [tick, setTick] = useState(0);
-  const frameCounter = React.useRef(0);
-
-  useFrame((_, delta) => {
-    const rt = useGameStore.getState().runtime;
-    const dt = Math.min(delta, 0.05);
-
-    if (rt.particles.length > 0) {
-      for (let i = rt.particles.length - 1; i >= 0; i--) {
-        const p = rt.particles[i];
-        p.life -= dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.z += p.vz * dt;
-        p.vy -= 7.5 * dt;
-        if (p.y < 0.05) {
-          p.y = 0.05;
-          p.vy *= -0.35;
-        }
-        if (p.life <= 0) {
-          rt.particles.splice(i, 1);
-        }
+const aim = new T.Object3D()
+const color = new T.Color()
+export function VfxLayer({ game }: { game: Shift }) {
+  const particles = useRef<T.InstancedMesh>(null!)
+  useFrame(() => {
+    const mesh = particles.current
+    let n = 0
+    for (const f of game.particles) {
+      let t = 0.46 - f.time
+      for (let i = 0; i < 11 && n < 256; i++) {
+        const v = 2 + (i % 3),
+          a = 5.12 * i
+        aim.position.set(
+          f.x + Math.cos(a) * t * v,
+          0.15 + Math.sin(t * 6.82) * (v - 0.2) * 0.33,
+          f.z + Math.sin(a) * t * v,
+        )
+        aim.rotation.set(2 * t, i * 1.23, 4 * t)
+        aim.scale.setScalar(0.14 * f.time + 0.025)
+        aim.updateMatrix()
+        mesh.setMatrixAt(n, aim.matrix)
+        mesh.setColorAt(n++, color.set(f.color))
       }
     }
-
-    if (rt.popups.length > 0) {
-      for (let i = rt.popups.length - 1; i >= 0; i--) {
-        const pop = rt.popups[i];
-        pop.life -= dt;
-        pop.y += 0.9 * dt;
-        if (pop.life <= 0) {
-          rt.popups.splice(i, 1);
-        }
-      }
-    }
-
-    frameCounter.current++;
-    if (
-      (rt.particles.length > 0 || rt.popups.length > 0 || frameCounter.current % 4 === 0) &&
-      frameCounter.current % 2 === 0
-    ) {
-      setTick((v) => v + 1);
-    }
-  });
-
-  const rt = useGameStore.getState().runtime;
-  void tick;
-
+    mesh.count = n
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  })
   return (
-    <group>
-      {rt.particles.map((p) => (
-        <mesh key={p.id} position={[p.x, p.y, p.z]} scale={p.size * Math.max(0.2, p.life / p.maxLife)}>
-          <sphereGeometry args={[1, 8, 8]} />
-          <meshStandardMaterial color={p.color} roughness={0.4} emissive={p.color} emissiveIntensity={0.25} />
+    <instancedMesh ref={particles} args={[undefined, undefined, 256]} frustumCulled={false}>
+      <octahedronGeometry />
+      <meshBasicMaterial toneMapped={false} />
+    </instancedMesh>
+  )
+}
+
+export function Spot({ point, height = 1.1 }: { point: Point; height?: number }) {
+  const marker = useRef<T.Group>(null!)
+  useFrame(({ clock }) => {
+    marker.current.position.y = height + 0.09 * Math.sin(clock.elapsedTime * 4)
+    marker.current.rotation.y = clock.elapsedTime
+  })
+  return (
+    <group ref={marker} position={[point.x, height, point.z]}>
+      <mesh scale={[0.14, 0.21, 0.14]}>
+        <octahedronGeometry />
+        <meshBasicMaterial color="#ffdf58" toneMapped={false} />
+      </mesh>
+      <mesh scale={[0.175, 0.25, 0.175]}>
+        <octahedronGeometry />
+        <meshBasicMaterial side={T.BackSide} color="#784522" />
+      </mesh>
+      <mesh position={[0, -0.34, 0]}>
+        <sphereGeometry args={[0.047, 8, 6]} />
+        <meshBasicMaterial color="#ffef83" />
+      </mesh>
+    </group>
+  )
+}
+
+export function Spill({
+  point,
+  soul = false,
+  source = false,
+}: {
+  point: Point
+  soul?: boolean
+  source?: boolean
+}) {
+  const dye = soul ? '#30d9bc' : '#994ae9'
+  return (
+    <group position={[point.x, 0.045, point.z]}>
+      {source && (
+        <mesh>
+          <cylinderGeometry args={[0.76, 0.76, 0.067, 12]} />
+          <meshStandardMaterial color="#9c6538" />
+        </mesh>
+      )}
+      {[
+        [0, 0, 0.54],
+        [0.46, 0.25, 0.21],
+        [-0.26, -0.31, 0.29],
+        [0.06, 0.46, 0.15],
+        [-0.69, 0.13, 0.1],
+      ].map(([x, z, r], i) => (
+        <mesh key={i} scale={[r * 1.12, 0.042 + r * 0.14, r]} position={[x, 0.008, z]}>
+          <sphereGeometry args={[1, 14, 7]} />
+          <meshStandardMaterial color={dye} emissive={dye} emissiveIntensity={0.24} roughness={0.21} />
         </mesh>
       ))}
-
-      {rt.popups.map((pop) => (
-        <Html
-          key={pop.id}
-          position={[pop.x, pop.y, pop.z]}
-          center
-          style={{
-            pointerEvents: 'none',
-            opacity: Math.min(1, pop.life * 2),
-          }}
-        >
-          <div
-            className="whitespace-nowrap font-mono text-xs font-extrabold drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)]"
-            style={{ color: pop.color }}
-          >
-            {pop.text}
-          </div>
-        </Html>
-      ))}
+      {soul && (
+        <group rotation={[0, 0.44, 0]} position={[0, 0.18, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.38, 0.095, 0.52]} />
+            <meshStandardMaterial color="#ffe070" metalness={0.34} />
+          </mesh>
+          <mesh position={[0, 0.055, 0.03]}>
+            <boxGeometry args={[0.26, 0.02, 0.21]} />
+            <meshBasicMaterial color="#b77132" />
+          </mesh>
+          <mesh position={[0, 0.054, -0.17]}>
+            <boxGeometry args={[0.09, 0.02, 0.074]} />
+            <meshBasicMaterial color="#583521" />
+          </mesh>
+        </group>
+      )}
+      <mesh position={[0.19, 0.133, 0.12]} scale={[0.106, 0.015, 0.047]}>
+        <sphereGeometry args={[1, 8, 6]} />
+        <meshBasicMaterial color={soul ? '#dffff3' : '#f5bcff'} />
+      </mesh>
     </group>
-  );
-};
+  )
+}

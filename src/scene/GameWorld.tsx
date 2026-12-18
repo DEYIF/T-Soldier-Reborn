@@ -1,417 +1,277 @@
-import React, { useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
-import * as THREE from 'three';
-import { angleDiff, lerpAngle, moveWithSlide } from '../game/collision';
-import { sound } from '../game/audio';
+import { useCallback, useEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import * as T from 'three'
+import type { Shift } from '../game/shift'
 import {
-  revealFogAround,
-  spawnParticles,
-  spawnPopup,
-  useGameStore,
-} from '../game/store';
-import type { InputState } from '../game/useInputController';
-import { LEVEL_THEMES } from '../levels/themes';
-import { TileMap3D } from './TileMap3D';
-import { FogOfWar3D } from './FogOfWar3D';
-import { PlayerClay } from './PlayerClay';
-import { EnemyClay } from './EnemyClay';
-import { VfxLayer } from './VfxLayer';
+  archive,
+  coils,
+  gates,
+  intake,
+  reviver,
+  rotors,
+  shortcut,
+  souls,
+  sources,
+  stash,
+  tool,
+} from '../levels/layout'
+import { Gate, Intake, Lever, Reviver, Rotor, Toolbox } from './Machines'
+import { TileMap3D } from './TileMap3D'
+import { EnemyClay } from './EnemyClay'
+import { PlayerClay } from './PlayerClay'
+import { VfxLayer, Spill, Spot } from './VfxLayer'
 
-interface GameWorldProps {
-  keysRef: React.MutableRefObject<InputState>;
+const showcase = {
+  x: 0,
+  y: 0,
+  z: 1.3,
+  facing: -0.19,
+  move: 0,
+  roll: 0,
+  swing: 0,
+  hurt: 0,
+  loaded: false,
+  alive: true,
 }
+const plane = new T.Plane(new T.Vector3(0, 1, 0), 0)
+function Follow({ game }: { game: Shift }) {
+  const sun = useRef<T.DirectionalLight>(null!)
+  const center = useRef(new T.Vector3())
+  const { gl, camera, raycaster } = useThree()
+  const pointer = useRef<T.Vector2 | null>(null)
+  const floorPoint = useRef(new T.Vector3())
+  const aimAtPointer = useCallback(() => {
+    if (!pointer.current || game.phase !== 'play' || game.dialogue) return
+    raycaster.setFromCamera(pointer.current, camera)
+    const point = raycaster.ray.intersectPlane(plane, floorPoint.current)
+    if (!point) return
+    const dx = point.x - game.player.x
+    const dz = point.z - game.player.z
+    // Keep the last heading when the pointer is directly under the player's feet.
+    if (Math.hypot(dx, dz) > 0.06) game.aim = Math.atan2(dx, dz)
+  }, [game, camera, raycaster])
 
-const GROUND_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-const RAY_HIT = new THREE.Vector3();
-
-export const GameWorld: React.FC<GameWorldProps> = ({ keysRef }) => {
-  const parsedLevel = useGameStore((s) => s.parsedLevel);
-  const phase = useGameStore((s) => s.phase);
-  const theme = LEVEL_THEMES[parsedLevel.def.theme];
-
-  const { camera, pointer, raycaster } = useThree();
-  const camTargetRef = useRef(new THREE.Vector3(parsedLevel.spawn.x, 0, parsedLevel.spawn.z));
-  const lastMouseRef = useRef({ x: 0, y: 0 });
-
-  useFrame((_, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.05);
-    const state = useGameStore.getState();
-    const rt = state.runtime;
-    const parsed = state.parsedLevel;
-
-    // 标题页自动缓慢围绕箱庭巡航展示
-    if (state.phase === 'title') {
-      const cx = (parsed.cols - 1) / 2;
-      const cz = (parsed.rows - 1) / 2;
-      const t = performance.now() * 0.00028;
-      const camX = cx + Math.sin(t) * 3.2;
-      const camZ = cz + 11.5 + Math.cos(t) * 1.4;
-      camera.position.lerp(new THREE.Vector3(camX, 11.2, camZ), 0.05);
-      camera.lookAt(cx, 0.2, cz);
-      return;
+  useEffect(() => {
+    const canvas = gl.domElement
+    function track(e: PointerEvent) {
+      if (game.phase !== 'play' || game.dialogue) return
+      const rect = canvas.getBoundingClientRect()
+      pointer.current ??= new T.Vector2()
+      pointer.current.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        1 - (2 * (e.clientY - rect.top)) / rect.height,
+      )
+      aimAtPointer()
     }
-
-    if (state.phase !== 'playing' || state.activeDialogue) {
-      // 依然保持平滑跟焦
-      const desired = new THREE.Vector3(rt.playerX, 0, rt.playerZ);
-      camTargetRef.current.lerp(desired, 0.12);
-      camera.position.lerp(
-        new THREE.Vector3(camTargetRef.current.x, 9.8, camTargetRef.current.z + 8.6),
-        0.12
-      );
-      camera.lookAt(camTargetRef.current.x, 0.3, camTargetRef.current.z);
-      return;
+    function reset() {
+      pointer.current = null
+      game.aim = null
     }
-
-    // 打击顿帧
-    if (rt.hitstopTimer > 0) {
-      rt.hitstopTimer = Math.max(0, rt.hitstopTimer - dt);
-      return;
+    function click(e: PointerEvent) {
+      if (game.phase !== 'play' || (e.button !== 0 && e.button !== 2)) return
+      track(e)
+      if (e.button === 2) game.fling()
+      else game.sweep()
     }
-
-    rt.elapsedTime += dt;
-    rt.invulnTimer = Math.max(0, rt.invulnTimer - dt);
-    rt.rollCooldown = Math.max(0, rt.rollCooldown - dt);
-    rt.healFlash = Math.max(0, rt.healFlash - dt);
-    rt.shakeTrauma = Math.max(0, rt.shakeTrauma - dt * 2.6);
-
-    // 精力自然恢复
-    if (rt.rollTimer <= 0 && state.stamina < state.maxStamina) {
-      state.setStamina(state.stamina + 20 * dt);
+    function prevent(e: Event) {
+      e.preventDefault()
     }
-
-    // 鼠标地面射线瞄准检测
-    if (
-      Math.abs(pointer.x - lastMouseRef.current.x) > 0.004 ||
-      Math.abs(pointer.y - lastMouseRef.current.y) > 0.004
-    ) {
-      lastMouseRef.current = { x: pointer.x, y: pointer.y };
-      rt.useMouseAim = true;
+    window.addEventListener('pointermove', track)
+    window.addEventListener('blur', reset)
+    document.documentElement.addEventListener('pointerleave', reset)
+    canvas.addEventListener('pointerdown', click)
+    canvas.addEventListener('contextmenu', prevent)
+    return () => {
+      window.removeEventListener('pointermove', track)
+      window.removeEventListener('blur', reset)
+      document.documentElement.removeEventListener('pointerleave', reset)
+      canvas.removeEventListener('pointerdown', click)
+      canvas.removeEventListener('contextmenu', prevent)
     }
-    if (rt.useMouseAim) {
-      raycaster.setFromCamera(pointer, camera);
-      if (raycaster.ray.intersectPlane(GROUND_PLANE, RAY_HIT)) {
-        rt.aimWorldX = RAY_HIT.x;
-        rt.aimWorldZ = RAY_HIT.z;
-      }
-    }
+  }, [gl, game, aimAtPointer])
 
-    // 1. 玩家移动与翻滚
-    const k = keysRef.current;
-    if (rt.rollTimer > 0) {
-      rt.rollTimer = Math.max(0, rt.rollTimer - dt);
-      const rollSpeed = 8.4;
-      const next = moveWithSlide(
-        rt.playerX,
-        rt.playerZ,
-        rt.rollDirX * rollSpeed * dt,
-        rt.rollDirZ * rollSpeed * dt,
-        0.32,
-        parsed
-      );
-      rt.playerX = next.x;
-      rt.playerZ = next.z;
-      rt.isMoving = true;
+  useFrame(({ clock, size }, delta) => {
+    const dt = Math.min(delta, 0.09)
+    for (let t = 0; t < dt; t += 1 / 60) game.tick(Math.min(dt - t, 1 / 60))
+    const ratio = size.width / size.height
+    const p = game.player
+    const c = center.current
+    if (game.phase === 'title') {
+      pointer.current = null
+      const narrow = ratio < 1.12
+      const scale = narrow ? Math.min(2, 1.2 / ratio) : 1
+      c.set(narrow ? 0.24 : 0.28 - ratio * 0.46, 0.83 - (narrow ? 0.37 : 0), 1.3)
+      camera.position.set(
+        c.x + 0.33 * Math.sin(clock.elapsedTime * 0.32),
+        c.y + 1.19 * scale,
+        c.z + 4.18 * scale,
+      )
     } else {
-      let mx = (k.d ? 1 : 0) - (k.a ? 1 : 0);
-      let mz = (k.s ? 1 : 0) - (k.w ? 1 : 0);
-      const mLen = Math.hypot(mx, mz);
-      if (mLen > 0) {
-        mx /= mLen;
-        mz /= mLen;
-        const moveSpeed = 4.5;
-        const next = moveWithSlide(
-          rt.playerX,
-          rt.playerZ,
-          mx * moveSpeed * dt,
-          mz * moveSpeed * dt,
-          0.32,
-          parsed
-        );
-        rt.playerX = next.x;
-        rt.playerZ = next.z;
-        rt.isMoving = true;
-        rt.walkCycle += dt * 15;
-      } else {
-        rt.isMoving = false;
-      }
-
-      // 朝向：方向键优先 -> 鼠标瞄准 -> 移动方向
-      const ax = (k.right ? 1 : 0) - (k.left ? 1 : 0);
-      const az = (k.down ? 1 : 0) - (k.up ? 1 : 0);
-      if (ax !== 0 || az !== 0) {
-        rt.playerFacing = lerpAngle(rt.playerFacing, Math.atan2(ax, az), 0.35);
-      } else if (rt.useMouseAim) {
-        const dx = rt.aimWorldX - rt.playerX;
-        const dz = rt.aimWorldZ - rt.playerZ;
-        if (dx * dx + dz * dz > 0.04) {
-          rt.playerFacing = lerpAngle(rt.playerFacing, Math.atan2(dx, dz), 0.28);
-        }
-      } else if (mLen > 0) {
-        rt.playerFacing = lerpAngle(rt.playerFacing, Math.atan2(mx, mz), 0.28);
-      }
+      // On the return bridge, frame the lever, familiar machine and gate together.
+      const reveal = game.doors.shortcut
+        ? 1 - T.MathUtils.smoothstep(Math.hypot((p.x - 3) * 1.3, p.z + 7), 2.6, 5.4)
+        : 0
+      const desired = new T.Vector3(p.x - 1.1 * reveal, 0.25, p.z - 0.42 + 2.6 * reveal)
+      c.lerp(desired, c.distanceTo(desired) > 5 ? 1 : 1 - Math.exp(-9 * dt))
+      const scale = Math.max(1.06, Math.min(1.48, 1.42 / ratio)) + 0.1 * reveal
+      camera.position.set(c.x + game.shake * (Math.random() - 0.5), c.y + 10.85 * scale, c.z + 9.3 * scale)
     }
-
-    revealFogAround(rt, parsed, rt.playerX, rt.playerZ);
-
-    // 2. 自动拾取拖把（靠近即获得更爽快）+ 附近互动提示检测
-    if (parsed.mopPos && !rt.mopPicked) {
-      const dm = Math.hypot(rt.playerX - parsed.mopPos.x, rt.playerZ - parsed.mopPos.z);
-      if (dm < 0.72) {
-        rt.mopPicked = true;
-        sound.chestFanfare();
-        spawnParticles(rt, parsed.mopPos.x, 0.7, parsed.mopPos.z, '#facc15', 18, 3.5, 0.1);
-        state.unlockWeapon('mop');
-        state.showToast('拾取了【3 号武器 · 清洁拖把】！可以清扫怪物残骸啦');
-      }
+    camera.lookAt(c)
+    // A stationary cursor still points somewhere new when the camera follows a moving player.
+    if (pointer.current && game.phase === 'play' && !game.dialogue) {
+      camera.updateMatrixWorld()
+      aimAtPointer()
+      if (!p.roll && game.aim !== null) p.facing = game.aim
     }
-
-    let nearby: ReturnType<typeof useGameStore.getState>['nearbyPrompt'] = null;
-    if (parsed.chestPos && !rt.chestOpened) {
-      if (Math.hypot(rt.playerX - parsed.chestPos.x, rt.playerZ - parsed.chestPos.z) < 1.35) {
-        nearby = { kind: 'chest', label: '按 E 开启宝箱', x: parsed.chestPos.x, z: parsed.chestPos.z };
-      }
-    }
-    if (!nearby && parsed.mopPos && !rt.mopPicked) {
-      if (Math.hypot(rt.playerX - parsed.mopPos.x, rt.playerZ - parsed.mopPos.z) < 1.35) {
-        nearby = { kind: 'mop', label: '按 E 拾取拖把', x: parsed.mopPos.x, z: parsed.mopPos.z };
-      }
-    }
-    if (!nearby && parsed.marinePos) {
-      if (Math.hypot(rt.playerX - parsed.marinePos.x, rt.playerZ - parsed.marinePos.z) < 1.55) {
-        nearby = { kind: 'marine', label: '按 E 与马琳公主对话', x: parsed.marinePos.x, z: parsed.marinePos.z };
-      }
-    }
-    if (!nearby) {
-      for (const sc of parsed.signCoords) {
-        if (Math.hypot(rt.playerX - sc.x, rt.playerZ - sc.z) < 1.35) {
-          nearby = { kind: 'sign', label: '按 E 查看路牌', x: sc.x, z: sc.z, key: sc.key };
-          break;
-        }
-      }
-    }
-    state.setNearbyPrompt(nearby);
-
-    // 3. 玩家攻击命中判定
-    let countsDirty = false;
-    if (rt.attackTimer > 0) {
-      rt.attackTimer = Math.max(0, rt.attackTimer - dt);
-      const progress = 1 - rt.attackTimer / rt.attackDuration;
-
-      if (progress >= 0.22 && progress <= 0.78) {
-        const w = rt.attackWeapon;
-        const range = w === 'spear' ? 2.75 : w === 'mop' ? 1.85 : 1.65;
-        const halfCone = w === 'spear' ? 0.42 : w === 'mop' ? 1.35 : 1.05;
-        const damage = w === 'spear' ? 70 : w === 'mop' ? 20 : rt.attackCombo === 2 ? 65 : 45;
-
-        for (const enemy of rt.enemies) {
-          if (enemy.cleaned || rt.attackHasHit.has(enemy.id)) continue;
-
-          const dx = enemy.x - rt.playerX;
-          const dz = enemy.z - rt.playerZ;
-          const dist = Math.hypot(dx, dz);
-          if (dist > range) continue;
-
-          const dirAngle = Math.atan2(dx, dz);
-          if (dist > 0.45 && Math.abs(angleDiff(rt.playerFacing, dirAngle)) > halfCone) continue;
-
-          if (enemy.defeated) {
-            // 拖把专属清扫机制！
-            if (w === 'mop') {
-              rt.attackHasHit.add(enemy.id);
-              enemy.cleaned = true;
-              countsDirty = true;
-              sound.cleanPop();
-              spawnParticles(rt, enemy.x, 0.25, enemy.z, '#a5f3fc', 16, 3.6, 0.11);
-              spawnPopup(rt, enemy.x, 1.0, enemy.z, '已清扫! +25精力', '#67e8f9');
-              state.setStamina(state.stamina + 25);
-              if (state.hp < state.maxHp && rt.enemies.filter((e) => e.cleaned).length % 2 === 0) {
-                state.setHp(state.hp + 1);
-                spawnPopup(rt, rt.playerX, 1.35, rt.playerZ, '+1 ♥', '#4ade80');
-              }
-            }
-            continue;
-          }
-
-          // 命中活体怪物
-          rt.attackHasHit.add(enemy.id);
-          enemy.hp = Math.max(0, enemy.hp - damage);
-          enemy.hitFlash = 0.16;
-          sound.enemyHit();
-          rt.hitstopTimer = 0.042;
-          rt.shakeTrauma = Math.min(1, rt.shakeTrauma + (w === 'spear' ? 0.35 : 0.25));
-
-          // 击退
-          const kb = w === 'mop' ? 0.65 : w === 'spear' ? 0.45 : 0.38;
-          if (dist > 0.01) {
-            const pushed = moveWithSlide(
-              enemy.x,
-              enemy.z,
-              (dx / dist) * kb,
-              (dz / dist) * kb,
-              0.3,
-              parsed
-            );
-            enemy.x = pushed.x;
-            enemy.z = pushed.z;
-          }
-
-          spawnParticles(
-            rt,
-            enemy.x,
-            0.55,
-            enemy.z,
-            w === 'spear' ? '#38bdf8' : '#fde047',
-            12,
-            3.8,
-            0.09
-          );
-          spawnPopup(rt, enemy.x, 1.15, enemy.z, `-${damage}`, '#fde047');
-
-          if (enemy.hp <= 0) {
-            enemy.defeated = true;
-            enemy.attackWindup = 0;
-            countsDirty = true;
-            spawnParticles(rt, enemy.x, 0.4, enemy.z, '#c084fc', 16, 4.0, 0.11);
-            spawnPopup(rt, enemy.x, 1.3, enemy.z, '需用拖把清扫!', '#e879f9');
-          }
-        }
-      }
-    }
-
-    // 4. 敌人 AI 与攻击逻辑
-    for (const enemy of rt.enemies) {
-      if (enemy.defeated) continue;
-      enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
-      enemy.attackCooldown = Math.max(0, enemy.attackCooldown - dt);
-
-      const dx = rt.playerX - enemy.x;
-      const dz = rt.playerZ - enemy.z;
-      const dist = Math.hypot(dx, dz);
-      const tx = Math.max(0, Math.min(parsed.cols - 1, Math.round(enemy.x)));
-      const tz = Math.max(0, Math.min(parsed.rows - 1, Math.round(enemy.z)));
-      const isVisible = !parsed.def.fogOfWar || rt.revealed[tz]?.[tx];
-
-      if (enemy.attackWindup > 0) {
-        enemy.attackWindup -= dt;
-        if (enemy.attackWindup <= 0) {
-          enemy.attackCooldown = enemy.kind === 'bokoblin' ? 1.45 : 1.15;
-          if (dist < 1.15 && rt.invulnTimer <= 0) {
-            rt.invulnTimer = 0.85;
-            rt.damageTaken += 1;
-            rt.shakeTrauma = Math.min(1, rt.shakeTrauma + 0.55);
-            sound.playerHurt();
-            spawnParticles(rt, rt.playerX, 0.6, rt.playerZ, '#ef4444', 12, 3.4, 0.09);
-            spawnPopup(rt, rt.playerX, 1.35, rt.playerZ, '-1 ♥', '#f87171');
-            state.setHp(state.hp - 1);
-          }
-        }
-        continue;
-      }
-
-      if (isVisible && dist < 4.6) {
-        enemy.facing = lerpAngle(enemy.facing, Math.atan2(dx, dz), 0.14);
-        if (dist < 0.95 && enemy.attackCooldown <= 0) {
-          enemy.attackWindup = enemy.kind === 'bokoblin' ? 0.52 : 0.38;
-        } else if (dist > 0.72) {
-          const spd = enemy.kind === 'bokoblin' ? 1.75 : 2.15;
-          const step = moveWithSlide(
-            enemy.x,
-            enemy.z,
-            (dx / dist) * spd * dt,
-            (dz / dist) * spd * dt,
-            0.3,
-            parsed
-          );
-          enemy.x = step.x;
-          enemy.z = step.z;
-        }
-      } else {
-        // 轻松小范围巡逻
-        enemy.patrolAngle += dt * 0.9;
-        const targetX = enemy.homeX + Math.cos(enemy.patrolAngle) * enemy.patrolRadius;
-        const targetZ = enemy.homeZ + Math.sin(enemy.patrolAngle) * enemy.patrolRadius;
-        const pdx = targetX - enemy.x;
-        const pdz = targetZ - enemy.z;
-        const pdist = Math.hypot(pdx, pdz);
-        if (pdist > 0.1) {
-          enemy.facing = lerpAngle(enemy.facing, Math.atan2(pdx, pdz), 0.08);
-          const step = moveWithSlide(
-            enemy.x,
-            enemy.z,
-            (pdx / pdist) * 0.85 * dt,
-            (pdz / pdist) * 0.85 * dt,
-            0.3,
-            parsed
-          );
-          enemy.x = step.x;
-          enemy.z = step.z;
-        }
-      }
-    }
-
-    if (countsDirty) {
-      state.syncEnemyCounts();
-    }
-
-    // 5. 平滑俯视微缩相机跟随 + 打击震动
-    const desiredTarget = new THREE.Vector3(rt.playerX, 0, rt.playerZ);
-    camTargetRef.current.lerp(desiredTarget, 0.12);
-    const shakeAmt = rt.shakeTrauma * rt.shakeTrauma * 0.22;
-    const sx = (Math.random() - 0.5) * shakeAmt;
-    const sz = (Math.random() - 0.5) * shakeAmt;
-
-    camera.position.lerp(
-      new THREE.Vector3(camTargetRef.current.x + sx, 9.8, camTargetRef.current.z + 8.6 + sz),
-      0.16
-    );
-    camera.lookAt(camTargetRef.current.x + sx * 0.5, 0.3, camTargetRef.current.z + sz * 0.5);
-  });
-
+    const light = sun.current
+    light.position.set(c.x - 5, 12, c.z + 5)
+    light.target.position.copy(c)
+    light.target.updateMatrixWorld()
+  }, -2)
   return (
     <>
-      <color attach="background" args={[theme.background]} />
-      <fog attach="fog" args={[theme.fogColor, 20, 38]} />
-
-      <ambientLight color={theme.ambientColor} intensity={theme.ambientIntensity} />
-      <hemisphereLight
-        color={theme.hemiSky}
-        groundColor={theme.hemiGround}
-        intensity={theme.hemiIntensity}
-      />
       <directionalLight
+        ref={sun}
         castShadow
-        color={theme.sunColor}
-        intensity={theme.sunIntensity}
-        position={[
-          (parsedLevel.cols - 1) / 2 + theme.sunPosition[0],
-          theme.sunPosition[1],
-          (parsedLevel.rows - 1) / 2 + theme.sunPosition[2],
-        ]}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        color="#ffe2aa"
+        intensity={2.23}
+        shadow-mapSize={[1536, 1536]}
+        shadow-bias={-0.00036}
+        shadow-normalBias={0.032}
+        shadow-camera-left={-12}
+        shadow-camera-right={12}
+        shadow-camera-top={12}
+        shadow-camera-bottom={-12}
         shadow-camera-near={1}
-        shadow-camera-far={55}
-        shadow-camera-left={-14}
-        shadow-camera-right={14}
-        shadow-camera-top={14}
-        shadow-camera-bottom={-14}
-        shadow-bias={-0.0005}
+        shadow-camera-far={35}
       />
-
-      <TileMap3D />
-      <PlayerClay />
-      <EnemyClay />
-      <FogOfWar3D />
-      <VfxLayer />
-
-      {phase !== 'gameover' && (
-        <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur luminanceThreshold={0.95} intensity={0.45} />
-          <Vignette eskil={false} offset={0.22} darkness={0.42} />
-        </EffectComposer>
-      )}
+      <hemisphereLight color="#fff6de" groundColor="#c090ac" intensity={1.66} />
+      <directionalLight position={[2, 4, -8]} intensity={1.36} color="#aadffd" />
     </>
-  );
-};
+  )
+}
+
+function Warning({ enemy }: { enemy: Shift['enemies'][number] }) {
+  const ring = useRef<T.Mesh>(null!)
+  useFrame(() => {
+    ring.current.visible = enemy.alive && (enemy.wind > 0 || enemy.trapped > 0)
+    if (!ring.current.visible) return
+    ring.current.position.set(enemy.x, 0.079, enemy.z)
+    ring.current.scale.setScalar(enemy.trapped ? 0.6 : 1.42)
+    ;(ring.current.material as T.MeshBasicMaterial).color.set(enemy.trapped ? '#d67fff' : '#ff5739')
+  })
+  return (
+    <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[0.91, 1, 32]} />
+      <meshBasicMaterial transparent opacity={0.84} />
+    </mesh>
+  )
+}
+
+function Crate() {
+  return (
+    <group>
+      <mesh castShadow receiveShadow position={[0, 0.47, 0]}>
+        <cylinderGeometry args={[0.51, 0.5, 0.92, 10]} />
+        <meshStandardMaterial color="#95593a" />
+      </mesh>
+      {[0.18, 0.81].map((y) => (
+        <mesh castShadow key={y} position={[0, y, 0]}>
+          <cylinderGeometry args={[0.535, 0.535, 0.15, 10]} />
+          <meshStandardMaterial color="#475255" />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.95, 0]}>
+        <cylinderGeometry args={[0.31, 0.31, 0.04, 10]} />
+        <meshStandardMaterial color="#bd895a" />
+      </mesh>
+    </group>
+  )
+}
+
+function Cast({ game: g }: { game: Shift }) {
+  return (
+    <>
+      <PlayerClay actor={g.player} />
+      <EnemyClay actor={g.porter} kind="porter" />
+      <EnemyClay actor={g.foreman} kind="foreman" />
+      {g.enemies.map((e, i) => (
+        <group key={i}>
+          <EnemyClay actor={e} kind="sludge" />
+          <Warning enemy={e} />
+        </group>
+      ))}
+      {g.spills.map((s, i) => (
+        <Spill point={s} key={i} />
+      ))}
+      {sources.map((s, i) => (
+        <Spill point={s} source key={i} />
+      ))}
+      {g.remainingSouls.map((s) => (
+        <Spill point={s} soul key={s.x} />
+      ))}
+      {!g.upgrade && (
+        <group position={[tool.x, 0, tool.z]}>
+          <Toolbox />
+          <Spot point={{ x: 0, z: 0 }} height={1.48} />
+        </group>
+      )}
+      {!g.bonus && (
+        <group position={[stash.x, 0, stash.z]}>
+          <Toolbox />
+          <Spot point={{ x: 0, z: 0 }} height={1.48} />
+        </group>
+      )}
+      {!g.carrying && g.remainingSouls.map((s) => <Spot point={s} key={'badge' + souls.indexOf(s)} />)}
+      {(g.carrying || (g.doors.shortcut && !g.complete)) && <Spot point={intake} height={1.65} />}
+      {g.repaired && !g.doors.shortcut && <Spot point={shortcut} height={1.75} />}
+      <VfxLayer game={g} />
+    </>
+  )
+}
+
+export function GameWorld({ game: g }: { game: Shift; revision: number }) {
+  const title = g.phase === 'title'
+  return (
+    <>
+      <color attach="background" args={['#102937']} />
+      <fog attach="fog" args={['#133240', title ? 4 : 16, title ? 12 : 29]} />
+      <Follow game={g} />
+      <TileMap3D />
+      <group position={[reviver.x, 0, reviver.z]}>
+        <Reviver mode={title ? 'idle' : g.mode} />
+        <pointLight
+          position={[0, 2.15, 1.1]}
+          distance={4.6}
+          color={g.mode === 'blocked' ? '#db64fe' : '#70ffed'}
+          intensity={6}
+        />
+      </group>
+      <group position={[intake.x, 0, intake.z]}>
+        <Intake />
+      </group>
+      {coils.map((s) => (
+        <group key={s.x} position={[s.x, 0, s.z]}>
+          <Crate />
+        </group>
+      ))}
+      {gates.map((d) => (
+        <group key={d.id} position={[d.x, 0, d.z]} rotation={[0, d.side ? Math.PI / 2 : 0, 0]}>
+          <Gate open={!title && g.doors[d.id]} />
+        </group>
+      ))}
+      {rotors.map((r) => (
+        <group key={r.id} position={[r.x, 0, r.z]}>
+          <Rotor stuck={g.isStuck(r.id)} />
+        </group>
+      ))}
+      <group position={[shortcut.x, 0, shortcut.z]}>
+        <Lever on={g.doors.shortcut} />
+      </group>
+      <group position={[archive.x, 0, archive.z]}>
+        <Lever on={g.doors.back} />
+      </group>
+      {title ? <PlayerClay actor={showcase} /> : <Cast game={g} />}
+    </>
+  )
+}

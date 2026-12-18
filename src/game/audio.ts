@@ -11,7 +11,7 @@ class SoundEngine {
   }
 
   private ensureCtx(): AudioContext | null {
-    if (this.muted) return null;
+    if (this.muted || typeof window === 'undefined') return null;
     if (!this.ctx && typeof window !== 'undefined') {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
@@ -50,17 +50,6 @@ class SoundEngine {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + duration + 0.02);
-  }
-
-  public swordSlash(combo = 0) {
-    const base = 360 + combo * 70;
-    this.tone(base, 140, 0.12, 'triangle', 0.15);
-    this.tone(base * 1.5, 220, 0.08, 'sine', 0.08);
-  }
-
-  public spearThrust() {
-    this.tone(720, 260, 0.16, 'sawtooth', 0.09);
-    this.tone(980, 520, 0.14, 'sine', 0.11);
   }
 
   public mopSweep() {

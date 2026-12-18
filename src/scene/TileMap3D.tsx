@@ -1,306 +1,227 @@
-import React, { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import * as THREE from 'three';
-import { useGameStore } from '../game/store';
-import { LEVEL_THEMES } from '../levels/themes';
-import type { TileKind } from '../levels/types';
+import { useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Frustum, Matrix4 } from 'three'
+import { areaAt, halls, rooms, type Area } from '../levels/layout'
+import { Masonry } from './architecture/instances'
+import { lantern, leaves, mushrooms, parcels, pennant, valve, windowArch } from './architecture/details'
 
-export const TileMap3D: React.FC = () => {
-  const parsedLevel = useGameStore((s) => s.parsedLevel);
-  const theme = LEVEL_THEMES[parsedLevel.def.theme];
+type Style = {
+  tiles: string[]
+  border: string
+  wall: string
+  trim: string
+  cloth: string
+  light: string
+}
 
-  const chestLidRef = useRef<THREE.Group>(null);
-  const mopPickupRef = useRef<THREE.Group>(null);
-  const marineRef = useRef<THREE.Group>(null);
-  const torchLightRefs = useRef<(THREE.PointLight | null)[]>([]);
+const styles: Record<typeof rooms[number]['id'] | 'bridge', Style> = {
+  lobby: {
+    tiles: ['#e3bf8e', '#dcb481', '#dfb983', '#edc99a'], border: '#bd875e',
+    wall: '#48716f', trim: '#c88b4d', cloth: '#bb443c', light: '#ffe594',
+  },
+  drain: {
+    tiles: ['#548682', '#60918a', '#58908e', '#619792'], border: '#36635f',
+    wall: '#315956', trim: '#b37445', cloth: '#188472', light: '#95ffdf',
+  },
+  tools: {
+    tiles: ['#ba7450', '#b56e4d', '#c57b55', '#c38159'], border: '#895746',
+    wall: '#7c5043', trim: '#e3a755', cloth: '#1d8484', light: '#ffbf61',
+  },
+  pump: {
+    tiles: ['#638896', '#72939d', '#61858f', '#7799a3'], border: '#416476',
+    wall: '#2a5464', trim: '#ad815d', cloth: '#d25a49', light: '#88eaff',
+  },
+  vault: {
+    tiles: ['#86748f', '#877b99', '#90809f', '#806e8e'], border: '#644d71',
+    wall: '#4e435c', trim: '#ca9356', cloth: '#7a365d', light: '#ffbb9c',
+  },
+  cloister: {
+    tiles: ['#95b575', '#9cb875', '#a4c484', '#a9c17d'], border: '#748d56',
+    wall: '#4d8063', trim: '#c49e66', cloth: '#ff9550', light: '#ffef93',
+  },
+  bridge: {
+    tiles: ['#798388', '#899193', '#738488', '#7a8888'], border: '#536673',
+    wall: '#213742', trim: '#da9454', cloth: '#187681', light: '#ffe78c',
+  },
+}
 
-  const { cols, rows, tiles } = parsedLevel;
+const iron = '#283945'
+const brass = '#dca05a'
+const quarter = Math.PI / 2
 
-  const tileEntries = useMemo(() => {
-    const list: { x: number; z: number; kind: TileKind; idx: number }[] = [];
-    let idx = 0;
-    for (let z = 0; z < rows; z++) {
-      for (let x = 0; x < cols; x++) {
-        list.push({ x, z, kind: tiles[z][x], idx: idx++ });
-      }
-    }
-    return list;
-  }, [cols, rows, tiles]);
+function grate(b: Masonry, x: number, z: number) {
+  b.add('block', '#936c49', x, .003, z, .78, .02, .65)
+  b.add('box', '#21333a', x, .016, z, .65, .01, .53)
+  for (let f = -2; f <= 2; f++) b.add('box', '#6d7b73', x + f * .128, .026, z, .056, .013, .53)
+}
 
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    const rt = useGameStore.getState().runtime;
-
-    if (chestLidRef.current) {
-      const targetRot = rt.chestOpened ? -1.45 : 0;
-      chestLidRef.current.rotation.x = THREE.MathUtils.lerp(
-        chestLidRef.current.rotation.x,
-        targetRot,
-        0.14
-      );
-    }
-
-    if (mopPickupRef.current) {
-      mopPickupRef.current.visible = !rt.mopPicked;
-      mopPickupRef.current.rotation.y = t * 1.4;
-      mopPickupRef.current.position.y = 0.55 + Math.sin(t * 2.8) * 0.08;
-    }
-
-    if (marineRef.current) {
-      marineRef.current.position.y = Math.sin(t * 2.2) * 0.03;
-      const dx = rt.playerX - marineRef.current.position.x;
-      const dz = rt.playerZ - marineRef.current.position.z;
-      if (dx * dx + dz * dz < 16) {
-        const targetYaw = Math.atan2(dx, dz);
-        marineRef.current.rotation.y = THREE.MathUtils.lerp(
-          marineRef.current.rotation.y,
-          targetYaw,
-          0.08
-        );
-      }
-    }
-
-    torchLightRefs.current.forEach((light, i) => {
-      if (!light) return;
-      light.intensity = 3.2 + Math.sin(t * 8 + i * 2.1) * 0.55 + Math.cos(t * 13 + i) * 0.25;
-    });
-  });
-
-  const boardCenterX = (cols - 1) / 2;
-  const boardCenterZ = (rows - 1) / 2;
-  let torchCounter = 0;
-
-  return (
-    <group>
-      {/* 微缩桌面木制底座 (Diorama Plinth) */}
-      <mesh position={[boardCenterX, -0.58, boardCenterZ]} receiveShadow>
-        <boxGeometry args={[cols + 1.1, 0.9, rows + 1.1]} />
-        <meshStandardMaterial color={theme.plinthColor} roughness={0.78} />
-      </mesh>
-      <mesh position={[boardCenterX, -0.11, boardCenterZ]} receiveShadow>
-        <boxGeometry args={[cols + 0.6, 0.14, rows + 0.6]} />
-        <meshStandardMaterial color={theme.plinthTrimColor} roughness={0.62} />
-      </mesh>
-
-      {tileEntries.map(({ x, z, kind }) => {
-        const checker = (x + z) % 2 === 0;
-        const groundColor = checker ? theme.soilColorA : theme.soilColorB;
-
-        if (kind === 'hole') {
-          return (
-            <group key={`${x}-${z}`} position={[x, 0, z]}>
-              {/* 深坑边框与黑洞 */}
-              <mesh position={[0, -0.04, 0]} receiveShadow>
-                <boxGeometry args={[0.96, 0.12, 0.96]} />
-                <meshStandardMaterial color={theme.holeRimColor} roughness={0.85} />
-              </mesh>
-              <mesh position={[0, -0.02, 0]}>
-                <boxGeometry args={[0.74, 0.18, 0.74]} />
-                <meshStandardMaterial color={theme.holeVoidColor} roughness={0.95} />
-              </mesh>
-            </group>
-          );
+function floor(b: Masonry, r: Area, style: Style) {
+  const w = r.x1 - r.x0 + 1
+  const d = r.z1 - r.z0 + 1
+  const midX = (r.x0 + r.x1) / 2
+  const midZ = (r.z0 + r.z1) / 2
+  const hall = style === styles.bridge
+  b.add('box', '#152532', midX, -.83, midZ, w - .03, 1.42, d - .03)
+  b.add('box', style.trim, midX, -.38, midZ, w + .02, .073, d + .02)
+  b.add('box', style.border, midX, -.203, midZ, w, .29, d)
+  for (let x: number = r.x0; x <= r.x1; x++) {
+    for (let z: number = r.z0; z <= r.z1; z++) {
+      const edge = x === r.x0 || x === r.x1 || z === r.z0 || z === r.z1
+      const border = edge && (!areaAt(x + 1, z) || !areaAt(x - 1, z)
+        || !areaAt(x, z - 1) || !areaAt(x, z + 1))
+      const seed = Math.abs(x * 5591 + z * 4567 + x * z * 113)
+      const color = border ? style.border : style.tiles[seed % style.tiles.length]
+      b.add('tile', color, x, -.09, z, .988, 1, .988)
+      if ((r.id === 'drain' && x === midX - 2 && z % 3 !== 0) ||
+        (r.id === 'pump' && Math.abs(x - midX) === 3 && Math.abs(z - midZ) === 2) ||
+        (border && !hall && Math.abs(x - midX) === 3 && z === r.z1 && r.id !== 'cloister')) {
+        grate(b, x, z)
+      } else if (r.id === 'cloister' && (border || seed % 6 === 0)) {
+        for (const i of [-1, 0, 1]) {
+          const offset = (seed % 5 - 2) * .083
+          const petal = i === 0 && seed % 3 === 0
+          b.add('ball', petal ? '#ffc981' : i ? '#66994b' : '#b5d684',
+            x + .18 * i - offset, .012, z + offset * i, .19, .023, .085, 0, i + seed * .7)
         }
+      } else if (!hall && !edge && x % 3 === 0 && z % 3 === 0) {
+        b.add('box', style.border, x - .5, .002, z - .5, .164, .015, .164, 0, Math.PI / 4)
+        b.add('box', style.trim, x - .5, .011, z - .5, .077, .013, .077, 0, Math.PI / 4)
+      }
+      if (hall) {
+        const lateral = !!areaAt(r.x0 - 1, midZ)
+        if (lateral ? z === midZ : x === midX) continue
+        for (const sign of [-1, 1]) {
+          const dx = lateral ? sign * .32 : 0
+          const dz = lateral ? 0 : sign * .32
+          b.add('tube', '#bea07a', x + dx, .009, z + dz, .092, .022, .092)
+        }
+      }
+    }
+  }
+}
 
-        const tIdx = kind === 'torch' ? torchCounter++ : -1;
+function northWall(b: Masonry, r: Area, s: Style) {
+  const z = r.z0 - .82
+  const garden = r.id === 'cloister'
+  const workshop = r.id === 'tools' || r.id === 'pump' || r.id === 'drain'
+  const h = garden ? 1.24 : 2.12
+  for (let x: number = r.x0; x <= r.x1; x++) {
+    if (areaAt(x, r.z0 - 1)) continue
+    const i = x - r.x0
+    const end = x === r.x0 || x === r.x1
+    b.add('box', iron, x, h / 2 - .09, z - .06, 1, h + .39, .54)
+    for (let n = 0; n < 3; n++) {
+      b.add('block', s.wall, x, h * (n + .5) / 3, z, .988, h / 3 - .012, .58)
+    }
+    b.add('block', iron, x, h + .03, z, .993, .2, .72)
+    b.add('block', s.trim, x, h - .095, z + .29, 1, .062, .08)
+    b.add('block', iron, x, .15, z + .21, .996, .3, .4)
+    b.add('shade', '#0e0515', x, .03, z + .74, 1, 1, 1.02)
+    if (end) {
+      b.add('block', s.wall, x + (x === r.x0 ? -.72 : .72), .2, z, .51, .96, .61)
+      b.add('block', s.wall, x, h + .3, z, .73, .42, .63)
+      lantern(b, x, h + .51, z, s.light)
+    }
+    if (garden) {
+      leaves(b, x, h + .16, z, 1 + (i % 3) * .32, i % 2 === 1)
+      if (i % 3 === 1) leaves(b, x, .3, z + .37, .9, true)
+    } else if (r.id === 'vault' && i % 4 !== 1 && !end) {
+      parcels(b, x, z + .41)
+    } else if (workshop && i % 4 === 2) {
+      valve(b, x, z + .48, 2.26)
+    } else if (i % 4 === 1 || r.id === 'lobby' && i === 7) {
+      windowArch(b, x, z + .27, s.light)
+    } else if (i % 4 === 3 && !end) {
+      pennant(b, x, z + .38, s.cloth)
+    } else if (!end) {
+      b.add('block', s.wall, x, h + .22, z, .54, .34, .54)
+      if (workshop) {
+        b.add('tube', s.trim, x, 1.04, z + .34, .25, 2.22, .25)
+        b.add('tube', brass, x, .52, z + .34, .34, .13, .34)
+      }
+    }
+  }
+}
 
-        return (
-          <group key={`${x}-${z}`} position={[x, 0, z]}>
-            {/* 基础黏土砖块 */}
-            <mesh position={[0, -0.05, 0]} receiveShadow>
-              <boxGeometry args={[0.96, 0.14, 0.96]} />
-              <meshPhysicalMaterial
-                color={groundColor}
-                roughness={0.65}
-                clearcoat={0.12}
-                clearcoatRoughness={0.6}
-              />
-            </mesh>
+function sideWalls(b: Masonry, r: Area, s: Style) {
+  const garden = r.id === 'cloister'
+  const copper = r.id === 'tools' || r.id === 'drain'
+  for (const sign of [-1, 1]) {
+    const side = sign === -1 ? r.x0 : r.x1
+    const x = side + .76 * sign
+    for (let z: number = r.z0; z <= r.z1; z++) {
+      if (areaAt(side + sign, z)) continue
+      b.add('block', s.wall, x, -.23, z, .53, 1.45, .986)
+      b.add('block', iron, x, .53, z, .64, .17, .998)
+      b.add('shade', '#100a26', x - .58 * sign, .034, z, 1, 1, .7, 0, -quarter * sign)
+      const post = z === r.z0 || z === r.z1 ||
+        !!areaAt(side + sign, z - 1) || !!areaAt(side + sign, z + 1)
+      if (post) {
+        b.add('block', s.wall, x, .75, z, .53, .46, .58)
+        b.add('block', s.trim, x, .96, z, .59, .12, .62)
+        if (z !== r.z1) lantern(b, x, 1.02, z, s.light)
+        else mushrooms(b, x, 1, z, '#eb7153')
+      } else if (garden || z === r.z0 + 1 || z === r.z1 - 1) {
+        leaves(b, x, .61, z, .94, garden || z === r.z0 + 1)
+      } else if (z % 3 === 0) mushrooms(b, x, .6, z, '#ff9464')
+      const out = x + .49 * sign
+      const tube = copper ? '#ad6840' : '#247174'
+      const end = z === r.z1 || !!areaAt(side + sign, z + 1)
+      const start = z === r.z0 || !!areaAt(side + sign, z - 1)
+      b.add('tube', tube, out, .12, z + (start ? .12 : end ? -.12 : 0), .58, post ? .76 : 1, .58, quarter)
+      if (post) {
+        const elbow = z + (start ? -.26 : .26)
+        b.add('ball', tube, out, .12, elbow, .59, .59, .59)
+        b.add('tube', tube, out, -.67, elbow, .58, 1.58, .58)
+        b.add('tube', brass, out, -.36, elbow, .67, .12, .67)
+      }
+      if (z % 2 === 0) b.add('tube', brass, out, .12, z, .67, .145, .67, quarter)
+    }
+  }
+}
 
-            {/* 草丛 */}
-            {kind === 'grass' && (
-              <group position={[0, 0.03, 0]}>
-                {[
-                  [-0.18, 0.14, -0.12, 0.13],
-                  [0.16, 0.16, 0.12, 0.15],
-                  [0, 0.18, 0.02, 0.17],
-                  [-0.08, 0.12, 0.2, 0.12],
-                ].map(([gx, gy, gz, gr], idx) => (
-                  <mesh key={idx} position={[gx, gy, gz]} castShadow receiveShadow>
-                    <coneGeometry args={[gr, gr * 2.2, 7]} />
-                    <meshPhysicalMaterial
-                      color={theme.grassColor}
-                      roughness={0.55}
-                      clearcoat={0.18}
-                    />
-                  </mesh>
-                ))}
-              </group>
-            )}
+function roll(b: Masonry, x: number, z: number, vertical: boolean, band: boolean) {
+  const rx = vertical ? quarter : 0
+  const rz = vertical ? 0 : quarter
+  b.add('tube', '#916042', x, -.045, z, .33, 1, .33, rx, 0, rz)
+  if (band) b.add('tube', brass, x, -.045, z, .415, .13, .415, rx, 0, rz)
+}
 
-            {/* 黏土巨石 */}
-            {kind === 'stone' && (
-              <group position={[0, 0.02, 0]}>
-                <mesh position={[0, 0.34, 0]} scale={[0.42, 0.34, 0.4]} castShadow receiveShadow>
-                  <dodecahedronGeometry args={[1, 1]} />
-                  <meshPhysicalMaterial
-                    color={theme.stoneColor}
-                    roughness={0.58}
-                    clearcoat={0.15}
-                  />
-                </mesh>
-                <mesh position={[0.2, 0.18, 0.18]} scale={[0.2, 0.16, 0.2]} castShadow>
-                  <dodecahedronGeometry args={[1, 1]} />
-                  <meshPhysicalMaterial color={theme.stoneColor} roughness={0.62} />
-                </mesh>
-              </group>
-            )}
+function railings(b: Masonry, r: Area, hall: boolean) {
+  for (let x: number = r.x0; x <= r.x1; x++) {
+    if (!areaAt(x, r.z1 + 1)) roll(b, x, r.z1 + .64, false, x % 2 === 0)
+    if (!hall) continue
+    if (!areaAt(x, r.z0 - 1)) roll(b, x, r.z0 - .64, false, x % 2 === 0)
+  }
+  if (!hall) return
+  for (let z: number = r.z0; z <= r.z1; z++) {
+    if (!areaAt(r.x0 - 1, z)) roll(b, r.x0 - .64, z, true, z % 2 === 0)
+    if (!areaAt(r.x1 + 1, z)) roll(b, r.x1 + .64, z, true, z % 2 === 0)
+  }
+}
 
-            {/* 宝箱 */}
-            {kind === 'chest' && (
-              <group position={[0, 0.04, 0]}>
-                <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
-                  <boxGeometry args={[0.64, 0.38, 0.48]} />
-                  <meshPhysicalMaterial color="#b4692e" roughness={0.5} clearcoat={0.2} />
-                </mesh>
-                <mesh position={[0, 0.22, 0.25]}>
-                  <boxGeometry args={[0.16, 0.16, 0.05]} />
-                  <meshStandardMaterial
-                    color="#fbbf24"
-                    metalness={0.5}
-                    roughness={0.3}
-                    emissive="#f59e0b"
-                    emissiveIntensity={0.35}
-                  />
-                </mesh>
-                <group ref={chestLidRef} position={[0, 0.41, -0.22]}>
-                  <mesh position={[0, 0.08, 0.22]} castShadow>
-                    <boxGeometry args={[0.66, 0.16, 0.5]} />
-                    <meshPhysicalMaterial color="#ca7a39" roughness={0.48} clearcoat={0.22} />
-                  </mesh>
-                </group>
-                <pointLight position={[0, 0.9, 0]} color="#38bdf8" intensity={1.8} distance={3.2} />
-              </group>
-            )}
+function build() {
+  const b = new Masonry()
+  for (const r of rooms) {
+    const style = styles[r.id]
+    floor(b, r, style)
+    northWall(b, r, style)
+    sideWalls(b, r, style)
+    railings(b, r, false)
+  }
+  for (const r of halls) {
+    floor(b, r, styles.bridge)
+    railings(b, r, true)
+  }
+  return { batches: b.finish(), view: new Frustum(), matrix: new Matrix4() }
+}
 
-            {/* 拖把拾取台 */}
-            {kind === 'mop' && (
-              <group position={[0, 0.02, 0]}>
-                <mesh position={[0, 0.08, 0]} receiveShadow>
-                  <cylinderGeometry args={[0.35, 0.4, 0.12, 16]} />
-                  <meshPhysicalMaterial color="#facc15" roughness={0.45} clearcoat={0.3} />
-                </mesh>
-                <group ref={mopPickupRef} position={[0, 0.55, 0]}>
-                  <mesh position={[0, 0.2, 0]} rotation={[0, 0, 0.25]} castShadow>
-                    <cylinderGeometry args={[0.045, 0.045, 0.85, 10]} />
-                    <meshPhysicalMaterial color="#d97706" roughness={0.45} />
-                  </mesh>
-                  <mesh position={[-0.1, -0.22, 0]} rotation={[0, 0, 0.25]} castShadow>
-                    <cylinderGeometry args={[0.16, 0.22, 0.22, 12]} />
-                    <meshPhysicalMaterial
-                      color="#f8fafc"
-                      roughness={0.5}
-                      emissive="#fef08a"
-                      emissiveIntensity={0.2}
-                    />
-                  </mesh>
-                </group>
-              </group>
-            )}
-
-            {/* 路牌 */}
-            {kind === 'sign' && (
-              <group position={[0, 0.02, 0]}>
-                <mesh position={[0, 0.24, 0]} castShadow>
-                  <cylinderGeometry args={[0.06, 0.07, 0.44, 10]} />
-                  <meshPhysicalMaterial color="#784723" roughness={0.65} />
-                </mesh>
-                <mesh position={[0, 0.48, 0]} rotation={[-0.12, 0, 0]} castShadow>
-                  <boxGeometry args={[0.56, 0.34, 0.09]} />
-                  <meshPhysicalMaterial color="#b97b42" roughness={0.55} clearcoat={0.15} />
-                </mesh>
-                <mesh position={[0, 0.5, 0.05]} rotation={[-0.12, 0, 0]}>
-                  <boxGeometry args={[0.36, 0.05, 0.02]} />
-                  <meshStandardMaterial color="#fef3c7" />
-                </mesh>
-              </group>
-            )}
-
-            {/* 火把柱 */}
-            {kind === 'torch' && (
-              <group position={[0, 0.02, 0]}>
-                <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
-                  <cylinderGeometry args={[0.18, 0.24, 0.72, 10]} />
-                  <meshPhysicalMaterial color={theme.stoneColor} roughness={0.6} />
-                </mesh>
-                <mesh position={[0, 0.84, 0]}>
-                  <sphereGeometry args={[0.14, 12, 12]} />
-                  <meshStandardMaterial
-                    color="#fb923c"
-                    emissive="#f97316"
-                    emissiveIntensity={2.4}
-                  />
-                </mesh>
-                <pointLight
-                  ref={(el) => {
-                    if (tIdx >= 0) torchLightRefs.current[tIdx] = el;
-                  }}
-                  position={[0, 1.15, 0]}
-                  color="#ff9b42"
-                  intensity={3.2}
-                  distance={6}
-                  decay={1.8}
-                />
-              </group>
-            )}
-
-            {/* 马琳公主 */}
-            {kind === 'marine' && (
-              <group ref={marineRef} position={[0, 0, 0]}>
-                {/* 裙摆 */}
-                <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
-                  <coneGeometry args={[0.28, 0.56, 16]} />
-                  <meshPhysicalMaterial color="#f472b6" roughness={0.45} clearcoat={0.25} />
-                </mesh>
-                {/* 上衣 */}
-                <mesh position={[0, 0.55, 0]} castShadow>
-                  <capsuleGeometry args={[0.15, 0.14, 6, 12]} />
-                  <meshPhysicalMaterial color="#fbcfe8" roughness={0.45} clearcoat={0.2} />
-                </mesh>
-                {/* 头部 */}
-                <mesh position={[0, 0.86, 0]} castShadow>
-                  <sphereGeometry args={[0.22, 18, 16]} />
-                  <meshPhysicalMaterial color="#fde0c6" roughness={0.48} clearcoat={0.2} />
-                </mesh>
-                {/* 金发与小皇冠 */}
-                <mesh position={[0, 0.94, -0.04]} castShadow>
-                  <sphereGeometry args={[0.23, 16, 14]} />
-                  <meshPhysicalMaterial color="#fbbf24" roughness={0.45} clearcoat={0.25} />
-                </mesh>
-                <mesh position={[0, 1.13, 0]}>
-                  <cylinderGeometry args={[0.09, 0.11, 0.08, 8]} />
-                  <meshStandardMaterial
-                    color="#fde047"
-                    emissive="#facc15"
-                    emissiveIntensity={0.45}
-                    metalness={0.3}
-                    roughness={0.3}
-                  />
-                </mesh>
-                {/* 眼睛 */}
-                <mesh position={[-0.07, 0.86, 0.2]}>
-                  <sphereGeometry args={[0.028, 8, 8]} />
-                  <meshStandardMaterial color="#1e293b" />
-                </mesh>
-                <mesh position={[0.07, 0.86, 0.2]}>
-                  <sphereGeometry args={[0.028, 8, 8]} />
-                  <meshStandardMaterial color="#1e293b" />
-                </mesh>
-              </group>
-            )}
-          </group>
-        );
-      })}
-    </group>
-  );
-};
+export function TileMap3D() {
+  const { batches, view, matrix } = useMemo(build, [])
+  useFrame(({ camera }) => {
+    camera.updateMatrixWorld()
+    view.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    for (const batch of batches) batch.update(view)
+  })
+  return <group>{batches.map(({ mesh }) => <primitive key={mesh.uuid} object={mesh} />)}</group>
+}
