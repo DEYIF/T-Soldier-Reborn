@@ -14,7 +14,7 @@ const eyes = new THREE.MeshBasicMaterial({ vertexColors: true });
 const lens = new THREE.MeshStandardMaterial({ color: '#fff8d0', emissive: '#ffbf44', emissiveIntensity: 1.65 });
 const glass = new THREE.SphereGeometry(1, 20, 12);
 
-export function PlayerClay({ actor }: { actor: ClayActor }) {
+export function PlayerClay({ actor, tint }: { actor: ClayActor; tint?: string }) {
   const root = useRef<THREE.Group>(null!);
   const tumble = useRef<THREE.Group>(null!);
   const body = useRef<THREE.Group>(null!);
@@ -86,15 +86,18 @@ export function PlayerClay({ actor }: { actor: ClayActor }) {
     pole.current.rotation.x = pitch;
     fibers.current.rotation.x = Math.PI - pitch - (1 - press) * (0.417 + Math.sin(t * 3.3) * 0.095 + foot * 0.16);
     fibers.current.scale.set(1 + press * 0.1, loaded ? 1.05 : 0.98, 1 + press * 0.12);
-    fuzz.current.color.copy(loaded ? wet : dry);
-    fuzz.current.emissiveIntensity = loaded ? 0.42 : 0;
+    if (tint) fuzz.current.color.set(tint);
+    else fuzz.current.color.copy(loaded ? wet : dry);
+    fuzz.current.emissive.set(tint ?? '#ab2bfa');
+    fuzz.current.emissiveIntensity = tint ? 0.36 : loaded ? 0.42 : 0;
 
     const arc = trail.current;
     arc.visible = p > 0.17 && p < 0.829;
     if (arc.visible) {
       const back = smoothstep(p, 0.359, 0.829);
       arc.geometry.setDrawRange(Math.round(back * 48) * 6, Math.round((swipe - back) * 48) * 6);
-      arc.material.color.copy(loaded ? sweepWet : sweepDry);
+      if (tint) arc.material.color.set(tint);
+      else arc.material.color.copy(loaded ? sweepWet : sweepDry);
       arc.material.opacity = press * 0.61;
     }
   });

@@ -209,15 +209,26 @@ h1 svg {
 .dialogue {
   pointer-events: auto;
 }
-.status {
-  top: 3%;
+.player-gauges {
+  position: absolute;
   left: 2.3%;
-  padding: 10px 15px;
+  top: 3%;
+  max-width: min(27vw, 320px);
+}
+.status {
+  position: relative;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  gap: 5px 10px;
+  padding: 10px 12px;
   font-size: 13px;
 }
 .health {
   display: flex;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 178px;
 }
 .status span {
   border-left: 1px solid #ffe9b643;
@@ -233,11 +244,15 @@ h1 svg {
 }
 .task {
   top: 3%;
+  max-width: 40%;
+  white-space: normal;
+  text-align: center;
   padding: 11px 15px;
   font-size: 14px;
   letter-spacing: 0.025em;
 }
 .task strong {
+  flex-shrink: 0;
   color: var(--yellow);
   letter-spacing: 0.08em;
 }
@@ -286,7 +301,9 @@ kbd {
   padding: 3px 6px;
 }
 .toast {
-  top: 14%;
+  top: max(90px, 14%);
+  max-width: 43%;
+  white-space: normal;
   padding: 9px 16px;
   background: #174f4b;
   font-size: 15px;
@@ -368,34 +385,6 @@ section .minor {
   width: 100%;
   margin-top: 14px;
 }
-.chart {
-  width: min(90vw, 86vh, 730px);
-}
-.chart svg:not(.lucide) {
-  width: 100%;
-  display: block;
-  background: #0a222b;
-  border-radius: 12px;
-}
-.chart p {
-  text-align: center;
-  font-size: 14px;
-  margin-bottom: 0;
-}
-.legend {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  font-size: 14px;
-  margin-top: 13px;
-  color: #ffd056;
-}
-.legend b:nth-child(2) {
-  color: #6de4b7;
-}
-.legend b:last-child {
-  color: #ff8160;
-}
 @media (max-width: 920px) {
   .status span {
     display: none;
@@ -405,6 +394,9 @@ section .minor {
     gap: 0;
     font-size: 12px;
     padding: 5px 8px;
+  }
+  .player-gauges {
+    max-width: 25vw;
   }
   .tools,
   .health {
@@ -465,12 +457,18 @@ section .minor {
   .foot {
     display: none;
   }
+  .player-gauges {
+    max-width: 50vw;
+  }
   .task {
-    top: 11%;
-    max-width: 96vw;
+    top: max(81px, 12%);
+    max-width: 92vw;
+    width: max-content;
+    gap: 3px;
+    flex-direction: row;
   }
   .toast {
-    top: 21%;
+    top: max(139px, 21%);
     max-width: 95%;
     white-space: normal;
   }

@@ -20,6 +20,13 @@ import { TileMap3D } from './TileMap3D'
 import { EnemyClay } from './EnemyClay'
 import { PlayerClay } from './PlayerClay'
 import { VfxLayer, Spill, Spot } from './VfxLayer'
+import { Battle } from './Battle'
+import { Fields } from './Fields'
+import { Works } from './Works'
+import { Traps } from './Traps'
+import { Parcels } from './Parcels'
+import { sound } from '../game/audio'
+import { skillColor } from '../game/campaign'
 
 const showcase = {
   x: 0,
@@ -91,6 +98,11 @@ function Follow({ game }: { game: Shift }) {
   }, [gl, game, aimAtPointer])
 
   useFrame(({ clock, size }, delta) => {
+    sound.score(
+      game.phase === 'title' ? 'title' : game.zone,
+      !!game.combat.boss,
+      game.phase === 'title' || game.phase === 'play',
+    )
     const dt = Math.min(delta, 0.09)
     for (let t = 0; t < dt; t += 1 / 60) game.tick(Math.min(dt - t, 1 / 60))
     const ratio = size.width / size.height
@@ -192,7 +204,12 @@ function Crate() {
 function Cast({ game: g }: { game: Shift }) {
   return (
     <>
-      <PlayerClay actor={g.player} />
+      <PlayerClay actor={g.player} tint={g.element === 'glue' ? undefined : skillColor(g.element)} />
+      <Fields game={g} />
+      <Traps game={g} />
+      <Parcels game={g} />
+      <Battle game={g} />
+      <Works game={g} />
       <EnemyClay actor={g.porter} kind="porter" />
       <EnemyClay actor={g.foreman} kind="foreman" />
       {g.enemies.map((e, i) => (

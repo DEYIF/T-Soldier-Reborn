@@ -40,7 +40,8 @@ const shapes = {
   tile: bevel(.18, .055), block: brick, box: new THREE.BoxGeometry(),
   tube, ball: new THREE.SphereGeometry(.5, 10, 6),
   wheel: new THREE.TorusGeometry(.42, .08, 5, 16),
-  glass: tube, halo, shade,
+  gem: new THREE.OctahedronGeometry(.5), cone: new THREE.ConeGeometry(.5, 1, 8),
+  glass: tube, halo, shade, light: new THREE.SphereGeometry(.5, 9, 6),
 }
 
 type Part = keyof typeof shapes
@@ -50,44 +51,14 @@ const glow = new THREE.MeshBasicMaterial({ toneMapped: false })
 const soft = new THREE.MeshBasicMaterial({ transparent: true, vertexColors: true, depthWrite: false })
 const add = soft.clone()
 add.blending = THREE.AdditiveBlending
-const materials = { tile: clay, box: clay, block: clay, tube: metal, ball: clay, wheel: metal, glass: glow, halo: add, shade: soft }
+const materials = { tile: clay, box: clay, block: clay, tube: metal, ball: clay, wheel: metal,
+  gem: metal, cone: clay, glass: glow, halo: add, shade: soft, light: glow }
 
 type Block = { matrix: THREE.Matrix4, color: THREE.Color, bounds: THREE.Sphere }
 
-// 按几何体跨房间合批。只在视野内的实例列表变化时更新 GPU 缓冲区。
-function batch(kind: Part, blocks: Block[]) {
-  const material = materials[kind]
-  const mesh = new THREE.InstancedMesh(shapes[kind], material, blocks.length)
-  mesh.frustumCulled = false
-  mesh.receiveShadow = material === metal || material === clay
-  mesh.castShadow = mesh.receiveShadow && kind !== 'tile' && kind !== 'box'
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-  const previous: Block[] = []
-  function update(view: THREE.Frustum) {
-    let count = 0
-    let changed = false
-    for (const block of blocks) {
-      if (!view.intersectsSphere(block.bounds)) continue
-      if (previous[count] !== block) {
-        previous[count] = block
-        mesh.setMatrixAt(count, block.matrix)
-        mesh.setColorAt(count, block.color)
-        changed = true
-      }
-      count++
-    }
-    mesh.count = count
-    mesh.visible = count > 0
-    if (changed && mesh.instanceColor) {
-      mesh.instanceMatrix.needsUpdate = true
-      mesh.instanceColor.needsUpdate = true
-    }
-  }
-  return { mesh, update }
-}
-
+// 房间缓存只包含 CPU 数据。被移除时不会遗留一份材质、几何体或 GPU 缓冲区。
 export class Masonry {
-  private groups = new Map<Part, Block[]>()
+  readonly groups = new Map<Part, Block[]>()
   private pose = new THREE.Object3D()
 
   add(kind: Part, color: string, x: number, y: number, z: number,
@@ -103,11 +74,74 @@ export class Masonry {
     }
     const bounds = new THREE.Sphere(this.pose.position.clone(), .5 * Math.hypot(w, h, d))
     // 视野边缘多留出一段投影距离，避免灯柱或高墙的阴影突然消失。
-    bounds.radius += .2 + h * .65
+    bounds.radius += .18 + h * .48
     instances.push({ matrix: this.pose.matrix.clone(), color: new THREE.Color(color), bounds })
   }
+}
 
-  finish() {
-    return Array.from(this.groups, ([kind, blocks]) => batch(kind, blocks))
+// 全部可见分区共用一个实例池。镜头走过几百个房间也只保留单屏峰值的容量。
+export class ScreenBatches extends THREE.Group {
+  private pools = new Map<Part, { mesh?: THREE.InstancedMesh, items: Block[], count: number, dirty: boolean }>()
+
+  include(chunk: Masonry, view: THREE.Frustum) {
+    for (const [kind, blocks] of chunk.groups) {
+      let pool = this.pools.get(kind)
+      if (!pool) {
+        pool = { items: [], count: 0, dirty: false }
+        this.pools.set(kind, pool)
+      }
+      for (const item of blocks) {
+        if (!view.intersectsSphere(item.bounds)) continue
+        if (pool.items[pool.count] !== item) {
+          pool.items[pool.count] = item
+          pool.dirty = true
+        }
+        pool.count++
+      }
+    }
+  }
+
+  flush() {
+    for (const [kind, pool] of this.pools) {
+      const { items, count } = pool
+      items.length = count
+      let mesh = pool.mesh
+      if (count && (!mesh || mesh.instanceMatrix.count < count)) {
+        if (mesh) {
+          this.remove(mesh)
+          mesh.dispose()
+        }
+        const material = materials[kind]
+        const capacity = THREE.MathUtils.ceilPowerOfTwo(Math.max(64, count))
+        mesh = new THREE.InstancedMesh(shapes[kind], material, capacity)
+        mesh.frustumCulled = false
+        mesh.receiveShadow = material === metal || material === clay
+        mesh.castShadow = mesh.receiveShadow && kind !== 'tile' && kind !== 'box'
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+        this.add(mesh)
+        pool.mesh = mesh
+        pool.dirty = true
+      }
+      if (mesh) {
+        mesh.count = count
+        mesh.visible = count > 0
+        if (pool.dirty) {
+          for (let n = 0; n < count; n++) {
+            mesh.setMatrixAt(n, items[n].matrix)
+            mesh.setColorAt(n, items[n].color)
+          }
+          mesh.instanceMatrix.needsUpdate = true
+          mesh.instanceColor!.needsUpdate = true
+        }
+      }
+      pool.count = 0
+      pool.dirty = false
+    }
+  }
+
+  dispose() {
+    for (const pool of this.pools.values()) pool.mesh?.dispose()
+    this.clear()
+    this.pools.clear()
   }
 }

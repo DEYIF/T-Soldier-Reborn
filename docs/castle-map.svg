@@ -1,0 +1,525 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2030" height="1470" viewBox="0 0 2030 1470" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="2030" height="1470" rx="0" fill="#0e2630" stroke="none" stroke-width="2"/>
+<text x="62" y="75" text-anchor="start" font-weight="900" font-size="50" fill="#ffd379">魔王城夜班</text>
+<text x="349" y="72" text-anchor="start" font-weight="600" font-size="26" fill="#fff6db">全城检修图    /    含探索线索</text>
+<text x="1968" y="69" text-anchor="end" font-weight="600" font-size="23" fill="#80e6da">110 间房  ·  137 条通道  ·  5 条洗衣管      ↑ 北</text>
+<rect x="66" y="117" width="18" height="18" rx="6" fill="#ffd777" stroke="none" stroke-width="2"/>
+<text x="96" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#ffd777">复生中庭</text>
+<rect x="280" y="117" width="18" height="18" rx="6" fill="#50d7ef" stroke="none" stroke-width="2"/>
+<text x="310" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#50d7ef">月泉浴场</text>
+<rect x="494" y="117" width="18" height="18" rx="6" fill="#ff8753" stroke="none" stroke-width="2"/>
+<text x="524" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#ff8753">烘炉厨房</text>
+<rect x="708" y="117" width="18" height="18" rx="6" fill="#9dda71" stroke="none" stroke-width="2"/>
+<text x="738" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#9dda71">倒悬温室</text>
+<rect x="922" y="117" width="18" height="18" rx="6" fill="#e7aa81" stroke="none" stroke-width="2"/>
+<text x="952" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#e7aa81">空响矿脉</text>
+<rect x="1136" y="117" width="18" height="18" rx="6" fill="#ffaec1" stroke="none" stroke-width="2"/>
+<text x="1166" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#ffaec1">云纱织厂</text>
+<rect x="1350" y="117" width="18" height="18" rx="6" fill="#99ceff" stroke="none" stroke-width="2"/>
+<text x="1380" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#99ceff">永冬冰窖</text>
+<rect x="1564" y="117" width="18" height="18" rx="6" fill="#fbd245" stroke="none" stroke-width="2"/>
+<text x="1594" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#fbd245">雷鸣钟楼</text>
+<rect x="1778" y="117" width="18" height="18" rx="6" fill="#c3a0ff" stroke="none" stroke-width="2"/>
+<text x="1808" y="134" text-anchor="start" font-weight="600" font-size="21" fill="#c3a0ff">零号复生厂</text>
+<path d="M1015 820L839 820" stroke="#ffd379" stroke-width="6"/>
+<rect x="919" y="812" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 820L839 704" stroke="#ffd379" stroke-width="6"/>
+<rect x="831" y="754" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 704L1015 704" stroke="#ffd379" stroke-width="6"/>
+<rect x="919" y="696" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1015 820L1015 704" stroke="#ffd379" stroke-width="6"/>
+<rect x="1007" y="754" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1015 820L1191 820" stroke="#ffd379" stroke-width="6"/>
+<rect x="1095" y="812" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1191 704L1191 820" stroke="#609092" stroke-width="9"/>
+<path d="M1015 704L1191 704" stroke="#ffd379" stroke-width="6"/>
+<rect x="1095" y="696" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1015 820L1015 936" stroke="#ffd379" stroke-width="6"/>
+<rect x="1007" y="870" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1015 936L1191 936" stroke="#609092" stroke-width="9"/>
+<path d="M1191 936L1191 1052" stroke="#609092" stroke-width="9"/>
+<path d="M1191 1052L1191 1168" stroke="#ffd379" stroke-width="6"/>
+<rect x="1183" y="1102" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1191 1168L1191 1284" stroke="#609092" stroke-width="9"/>
+<path d="M1015 1284L1191 1284" stroke="#ffd379" stroke-width="6"/>
+<rect x="1095" y="1276" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 1284L1015 1284" stroke="#ffd379" stroke-width="6"/>
+<rect x="919" y="1276" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 1168L839 1284" stroke="#609092" stroke-width="9"/>
+<path d="M839 1052L839 1168" stroke="#609092" stroke-width="9"/>
+<path d="M839 936L839 1052" stroke="#ffd379" stroke-width="6"/>
+<rect x="831" y="986" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 936L1015 936" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(927 936) rotate(0)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1015 1052L1191 1052" stroke="#609092" stroke-width="9"/>
+<path d="M1015 1052L1015 1168" stroke="#ffd379" stroke-width="6"/>
+<rect x="1007" y="1102" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 1168L1015 1168" stroke="#609092" stroke-width="9"/>
+<path d="M1015 936L1015 1052" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1015 994) rotate(-90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1015 1168L1191 1168" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1103 1168) rotate(0)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M839 1168L663 1168" stroke="#ffd379" stroke-width="6"/>
+<rect x="743" y="1160" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1191 1168L1367 1168" stroke="#ffd379" stroke-width="6"/>
+<rect x="1271" y="1160" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M487 1168L663 1168" stroke="#609092" stroke-width="9"/>
+<path d="M311 1168L487 1168" stroke="#ffd379" stroke-width="6"/>
+<rect x="391" y="1160" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M311 1052L311 1168" stroke="#609092" stroke-width="9"/>
+<path d="M311 1052L487 1052" stroke="#609092" stroke-width="9"/>
+<path d="M487 1052L663 1052" stroke="#ffd379" stroke-width="6"/>
+<rect x="567" y="1044" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M663 936L663 1052" stroke="#609092" stroke-width="9"/>
+<path d="M487 936L663 936" stroke="#609092" stroke-width="9"/>
+<path d="M311 936L487 936" stroke="#609092" stroke-width="9"/>
+<path d="M135 936L135 1052" stroke="#609092" stroke-width="9"/>
+<path d="M135 1052L135 1168" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(135 1110) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M135 1168L311 1168" stroke="#609092" stroke-width="9"/>
+<path d="M135 936L311 936" stroke="#ffd379" stroke-width="6"/>
+<rect x="215" y="928" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M487 1052L487 1168" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(487 1110) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M663 1168L663 1284" stroke="#ffd379" stroke-width="6"/>
+<rect x="655" y="1218" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M487 1284L663 1284" stroke="#609092" stroke-width="9"/>
+<path d="M311 1284L487 1284" stroke="#ffd379" stroke-width="6"/>
+<rect x="391" y="1276" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M135 1284L311 1284" stroke="#609092" stroke-width="9"/>
+<path d="M135 1168L135 1284" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(135 1226) rotate(-90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1367 1168L1543 1168" stroke="#609092" stroke-width="9"/>
+<path d="M1543 1052L1543 1168" stroke="#609092" stroke-width="9"/>
+<path d="M1543 1052L1719 1052" stroke="#ffd379" stroke-width="6"/>
+<rect x="1623" y="1044" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1719 1052L1895 1052" stroke="#ffd379" stroke-width="6"/>
+<rect x="1799" y="1044" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1895 1052L1895 1168" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1895 1110) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1719 1168L1895 1168" stroke="#609092" stroke-width="9"/>
+<path d="M1543 1168L1719 1168" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1631 1168) rotate(180)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1543 936L1543 1052" stroke="#609092" stroke-width="9"/>
+<path d="M1367 936L1543 936" stroke="#609092" stroke-width="9"/>
+<path d="M1543 936L1719 936" stroke="#ffd379" stroke-width="6"/>
+<rect x="1623" y="928" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1719 936L1895 936" stroke="#609092" stroke-width="9"/>
+<path d="M1895 936L1895 1052" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1895 994) rotate(-90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1367 936L1367 1052" stroke="#609092" stroke-width="9"/>
+<path d="M1367 1052L1367 1168" stroke="#ffd379" stroke-width="6"/>
+<rect x="1359" y="1102" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1367 1168L1367 1284" stroke="#ffd379" stroke-width="6"/>
+<rect x="1359" y="1218" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1367 1284L1543 1284" stroke="#609092" stroke-width="9"/>
+<path d="M1543 1284L1719 1284" stroke="#ffd379" stroke-width="6"/>
+<rect x="1623" y="1276" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1719 1284L1895 1284" stroke="#609092" stroke-width="9"/>
+<path d="M1895 1168L1895 1284" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1895 1226) rotate(-90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M135 936L135 820" stroke="#ffd379" stroke-width="6"/>
+<rect x="127" y="870" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1895 936L1895 820" stroke="#ffd379" stroke-width="6"/>
+<rect x="1887" y="870" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M135 704L135 820" stroke="#609092" stroke-width="9"/>
+<path d="M135 704L311 704" stroke="#609092" stroke-width="9"/>
+<path d="M311 704L311 820" stroke="#609092" stroke-width="9"/>
+<path d="M311 820L487 820" stroke="#ffd379" stroke-width="6"/>
+<rect x="391" y="812" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M487 704L487 820" stroke="#ffd379" stroke-width="6"/>
+<rect x="479" y="754" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M487 704L663 704" stroke="#609092" stroke-width="9"/>
+<path d="M663 704L663 820" stroke="#609092" stroke-width="9"/>
+<path d="M487 820L663 820" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(575 820) rotate(180)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1895 704L1895 820" stroke="#609092" stroke-width="9"/>
+<path d="M1719 704L1895 704" stroke="#609092" stroke-width="9"/>
+<path d="M1719 704L1719 820" stroke="#ffd379" stroke-width="6"/>
+<rect x="1711" y="754" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1543 820L1719 820" stroke="#609092" stroke-width="9"/>
+<path d="M1367 820L1543 820" stroke="#609092" stroke-width="9"/>
+<path d="M1367 704L1367 820" stroke="#609092" stroke-width="9"/>
+<path d="M1367 704L1543 704" stroke="#ffd379" stroke-width="6"/>
+<rect x="1447" y="696" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1543 704L1543 820" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1543 762) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M663 704L663 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="655" y="638" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1367 704L1367 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="1359" y="638" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M487 588L663 588" stroke="#609092" stroke-width="9"/>
+<path d="M311 588L487 588" stroke="#609092" stroke-width="9"/>
+<path d="M135 588L311 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="215" y="580" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M135 472L135 588" stroke="#609092" stroke-width="9"/>
+<path d="M135 472L311 472" stroke="#609092" stroke-width="9"/>
+<path d="M311 356L311 472" stroke="#ffd379" stroke-width="6"/>
+<rect x="303" y="406" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M135 356L311 356" stroke="#609092" stroke-width="9"/>
+<path d="M135 240L135 356" stroke="#609092" stroke-width="9"/>
+<path d="M135 240L311 240" stroke="#609092" stroke-width="9"/>
+<path d="M311 240L487 240" stroke="#ffd379" stroke-width="6"/>
+<rect x="391" y="232" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M487 240L663 240" stroke="#609092" stroke-width="9"/>
+<path d="M663 240L663 356" stroke="#609092" stroke-width="9"/>
+<path d="M663 356L663 472" stroke="#609092" stroke-width="9"/>
+<path d="M487 472L663 472" stroke="#609092" stroke-width="9"/>
+<path d="M487 472L487 588" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(487 530) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M487 356L487 472" stroke="#609092" stroke-width="9"/>
+<path d="M311 356L487 356" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(399 356) rotate(180)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1367 588L1543 588" stroke="#609092" stroke-width="9"/>
+<path d="M1543 588L1719 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="1623" y="580" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1719 588L1895 588" stroke="#609092" stroke-width="9"/>
+<path d="M1895 472L1895 588" stroke="#609092" stroke-width="9"/>
+<path d="M1719 472L1895 472" stroke="#ffd379" stroke-width="6"/>
+<rect x="1799" y="464" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1543 472L1719 472" stroke="#609092" stroke-width="9"/>
+<path d="M1367 472L1543 472" stroke="#609092" stroke-width="9"/>
+<path d="M1367 356L1367 472" stroke="#609092" stroke-width="9"/>
+<path d="M1367 240L1367 356" stroke="#609092" stroke-width="9"/>
+<path d="M1367 240L1543 240" stroke="#ffd379" stroke-width="6"/>
+<rect x="1447" y="232" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1543 240L1719 240" stroke="#609092" stroke-width="9"/>
+<path d="M1719 240L1895 240" stroke="#609092" stroke-width="9"/>
+<path d="M1895 240L1895 356" stroke="#609092" stroke-width="9"/>
+<path d="M1719 356L1895 356" stroke="#609092" stroke-width="9"/>
+<path d="M1543 356L1719 356" stroke="#609092" stroke-width="9"/>
+<path d="M1543 356L1543 472" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1543 414) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1015 704L1015 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="1007" y="638" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 588L1015 588" stroke="#609092" stroke-width="9"/>
+<path d="M839 472L839 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="831" y="522" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 356L839 472" stroke="#609092" stroke-width="9"/>
+<path d="M839 240L839 356" stroke="#ffd379" stroke-width="6"/>
+<rect x="831" y="290" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 356L1015 356" stroke="#609092" stroke-width="9"/>
+<path d="M1015 588L1191 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="1095" y="580" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1191 472L1191 588" stroke="#609092" stroke-width="9"/>
+<path d="M1191 356L1191 472" stroke="#ffd379" stroke-width="6"/>
+<rect x="1183" y="406" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1191 240L1191 356" stroke="#ffd379" stroke-width="6"/>
+<rect x="1183" y="290" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1015 356L1191 356" stroke="#609092" stroke-width="9"/>
+<path d="M1015 356L1015 472" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1015 414) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1015 472L1015 588" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1015 530) rotate(90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1015 240L1015 356" stroke="#ffd379" stroke-width="6"/>
+<rect x="1007" y="290" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M839 820L839 936" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(839 878) rotate(-90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1191 820L1191 936" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1191 878) rotate(-90)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M839 820L663 820" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(751 820) rotate(0)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1191 820L1367 820" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1279 820) rotate(180)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M839 704L663 704" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(751 704) rotate(0)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M1191 704L1367 704" stroke="#ffd379" stroke-width="6"/>
+<path d="M-9 -11L11 0L-9 11Z" transform="translate(1279 704) rotate(180)" fill="#ffd379" stroke="#0e2630" stroke-width="2"/>
+<path d="M663 588L839 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="743" y="580" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<path d="M1367 588L1191 588" stroke="#ffd379" stroke-width="6"/>
+<rect x="1271" y="580" width="16" height="16" rx="4" fill="#0e2630" stroke="#ffd379" stroke-width="2"/>
+<rect x="948" y="784" width="134" height="72" rx="14" fill="#ffd777" stroke="#ffd777" stroke-width="2"/>
+<text x="1015" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">复生大厅</text>
+<text x="1015" y="841" text-anchor="middle" font-weight="600" font-size="12" fill="#0e2630">起点 · 站 · 管1 · 管5</text>
+<rect x="772" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#ffd777" stroke-width="2"/>
+<text x="839" y="827" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">沉泥池</text>
+<rect x="772" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#ffd777" stroke-width="2"/>
+<text x="839" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">检修工坊</text>
+<text x="839" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#ffd777">拧水夹</text>
+<rect x="948" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#ffd777" stroke-width="2"/>
+<text x="1015" y="711" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">回流泵房</text>
+<rect x="1124" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#ffd777" stroke-width="2"/>
+<text x="1191" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">失物库</text>
+<text x="1191" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#ffd777">心 · 件</text>
+<rect x="1124" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#ffd777" stroke-width="2"/>
+<text x="1191" y="827" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">屋顶花圃</text>
+<rect x="772" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="839" y="932" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">换鞋间</text>
+<text x="839" y="957" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">藻叔</text>
+<rect x="948" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="1015" y="932" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">夜汤前台</text>
+<text x="1015" y="957" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">站</text>
+<rect x="1124" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="1191" y="932" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">滴答浴池</text>
+<text x="1191" y="957" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">涌泉刷</text>
+<rect x="772" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="839" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">漏水石廊</text>
+<text x="839" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">心</text>
+<rect x="948" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="1015" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">锅炉更衣室</text>
+<text x="1015" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">管1</text>
+<rect x="1124" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="1191" y="1059" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">鲸鱼喷泉</text>
+<rect x="772" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="839" y="1175" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">洗衣转盘</text>
+<rect x="948" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="1015" y="1164" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">皂角仓</text>
+<text x="1015" y="1189" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">毛巾卷</text>
+<rect x="1124" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="1191" y="1164" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">玻璃水槽</text>
+<text x="1191" y="1189" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">件</text>
+<rect x="772" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="839" y="1291" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">西溢洪道</text>
+<rect x="948" y="1248" width="134" height="72" rx="14" fill="#50d7ef" stroke="#50d7ef" stroke-width="2"/>
+<text x="1015" y="1280" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">泡沫王座</text>
+<text x="1015" y="1305" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">泡沫大将</text>
+<rect x="1124" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#50d7ef" stroke-width="2"/>
+<text x="1191" y="1280" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">东溢洪道</text>
+<text x="1191" y="1305" text-anchor="middle" font-weight="600" font-size="14" fill="#50d7ef">站</text>
+<rect x="68" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="135" y="932" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">排烟井</text>
+<text x="135" y="957" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">管2</text>
+<rect x="244" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="311" y="932" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">红铜灶台</text>
+<text x="311" y="957" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">站</text>
+<rect x="420" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="487" y="943" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">午餐升降梯</text>
+<rect x="596" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="663" y="932" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">值夜窗口</text>
+<text x="663" y="957" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">面团</text>
+<rect x="68" y="1016" width="134" height="72" rx="14" fill="#ff8753" stroke="#ff8753" stroke-width="2"/>
+<text x="135" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">烤箱深腹</text>
+<text x="135" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">吞煤炉</text>
+<rect x="244" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="311" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">厨师长宿舍</text>
+<text x="311" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">炉芯灯</text>
+<rect x="420" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="487" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">试火间</text>
+<text x="487" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">铸铁桶底</text>
+<rect x="596" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="663" y="1059" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">木炭坡</text>
+<rect x="68" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="135" y="1175" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">黄油码头</text>
+<rect x="244" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="311" y="1175" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">坩埚沟</text>
+<rect x="420" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="487" y="1175" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">风干库</text>
+<rect x="596" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="663" y="1164" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">配餐台</text>
+<text x="663" y="1189" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">站</text>
+<rect x="68" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="135" y="1280" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">熄火井</text>
+<text x="135" y="1305" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">心</text>
+<rect x="244" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="311" y="1291" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">喷灯室</text>
+<rect x="420" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="487" y="1280" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">瓷器街</text>
+<text x="487" y="1305" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">脆皮</text>
+<rect x="596" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#ff8753" stroke-width="2"/>
+<text x="663" y="1280" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">隐藏菜单</text>
+<text x="663" y="1305" text-anchor="middle" font-weight="600" font-size="14" fill="#ff8753">件</text>
+<rect x="1300" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1367" y="943" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">藤编吊桥</text>
+<rect x="1476" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1543" y="932" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">空中根系</text>
+<text x="1543" y="957" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">卷索拖把</text>
+<rect x="1652" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1719" y="943" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">蜂蜜作坊</text>
+<rect x="1828" y="900" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1895" y="943" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">露珠大棚</text>
+<rect x="1300" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1367" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">钟形花房</text>
+<text x="1367" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">花洒姐</text>
+<rect x="1476" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1543" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">酸橙苗圃</text>
+<text x="1543" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">柠酸瓶</text>
+<rect x="1652" y="1016" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1719" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">菌丝渠</text>
+<text x="1719" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">站</text>
+<rect x="1828" y="1016" width="134" height="72" rx="14" fill="#9dda71" stroke="#9dda71" stroke-width="2"/>
+<text x="1895" y="1048" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">食虫礼堂</text>
+<text x="1895" y="1073" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">食垢花</text>
+<rect x="1300" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1367" y="1164" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">生根门</text>
+<text x="1367" y="1189" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">站</text>
+<rect x="1476" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1543" y="1164" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">青苔回梯</text>
+<text x="1543" y="1189" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">管2</text>
+<rect x="1652" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1719" y="1175" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">花盆堆肥场</text>
+<rect x="1828" y="1132" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1895" y="1164" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">雨棚尽头</text>
+<text x="1895" y="1189" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">灯笼籽</text>
+<rect x="1300" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1367" y="1291" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">蜜蜡庭院</text>
+<rect x="1476" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1543" y="1291" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">叶下水道</text>
+<rect x="1652" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1719" y="1291" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">食蚜虫巢</text>
+<rect x="1828" y="1248" width="134" height="72" rx="14" fill="#193943" stroke="#9dda71" stroke-width="2"/>
+<text x="1895" y="1280" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">无人育婴室</text>
+<text x="1895" y="1305" text-anchor="middle" font-weight="600" font-size="14" fill="#9dda71">心 · 件</text>
+<rect x="68" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#e7aa81" stroke-width="2"/>
+<text x="135" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">矿轨终点</text>
+<text x="135" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#e7aa81">空响铃</text>
+<rect x="244" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#e7aa81" stroke-width="2"/>
+<text x="311" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">地下听诊室</text>
+<text x="311" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#e7aa81">夜巡提灯 · 件</text>
+<rect x="420" y="668" width="134" height="72" rx="14" fill="#e7aa81" stroke="#e7aa81" stroke-width="2"/>
+<text x="487" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">岩盐回廊</text>
+<text x="487" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">回声钻机</text>
+<rect x="596" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#e7aa81" stroke-width="2"/>
+<text x="663" y="711" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">废票亭</text>
+<rect x="68" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#e7aa81" stroke-width="2"/>
+<text x="135" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">降笼口</text>
+<text x="135" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#e7aa81">站</text>
+<rect x="244" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#e7aa81" stroke-width="2"/>
+<text x="311" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">打孔车间</text>
+<text x="311" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#e7aa81">锤三 · 管3</text>
+<rect x="420" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#e7aa81" stroke-width="2"/>
+<text x="487" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">空心矿石</text>
+<text x="487" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#e7aa81">站</text>
+<rect x="596" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#e7aa81" stroke-width="2"/>
+<text x="663" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">岗亭旧址</text>
+<text x="663" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#e7aa81">心</text>
+<rect x="1300" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#ffaec1" stroke-width="2"/>
+<text x="1367" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">次品仓</text>
+<text x="1367" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#ffaec1">站</text>
+<rect x="1476" y="668" width="134" height="72" rx="14" fill="#ffaec1" stroke="#ffaec1" stroke-width="2"/>
+<text x="1543" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">漂白廊</text>
+<text x="1543" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">飞旋风箱</text>
+<rect x="1652" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#ffaec1" stroke-width="2"/>
+<text x="1719" y="711" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">缝补大厅</text>
+<rect x="1828" y="668" width="134" height="72" rx="14" fill="#193943" stroke="#ffaec1" stroke-width="2"/>
+<text x="1895" y="700" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">绞盘露台</text>
+<text x="1895" y="725" text-anchor="middle" font-weight="600" font-size="14" fill="#ffaec1">风琴杆</text>
+<rect x="1300" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#ffaec1" stroke-width="2"/>
+<text x="1367" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">碎布小巷</text>
+<text x="1367" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#ffaec1">管3</text>
+<rect x="1476" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#ffaec1" stroke-width="2"/>
+<text x="1543" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">棉绒深井</text>
+<text x="1543" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#ffaec1">心</text>
+<rect x="1652" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#ffaec1" stroke-width="2"/>
+<text x="1719" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">风箱阁</text>
+<text x="1719" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#ffaec1">绕线婆婆</text>
+<rect x="1828" y="784" width="134" height="72" rx="14" fill="#193943" stroke="#ffaec1" stroke-width="2"/>
+<text x="1895" y="816" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">送风平台</text>
+<text x="1895" y="841" text-anchor="middle" font-weight="600" font-size="14" fill="#ffaec1">站</text>
+<rect x="68" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="135" y="247" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">旧年冰墙</text>
+<rect x="244" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="311" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">冷凝高塔</text>
+<text x="311" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">站</text>
+<rect x="420" y="204" width="134" height="72" rx="14" fill="#99ceff" stroke="#99ceff" stroke-width="2"/>
+<text x="487" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">霜糖王庭</text>
+<text x="487" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">霜糖雪柜</text>
+<rect x="596" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="663" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">雪鸮走廊</text>
+<text x="663" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">阿霜</text>
+<rect x="68" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="135" y="363" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">鱼骨库</text>
+<rect x="244" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="311" y="363" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">结晶器</text>
+<rect x="420" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="487" y="363" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">冰淇淋井</text>
+<rect x="596" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="663" y="352" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">镜湖</text>
+<text x="663" y="377" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">管4</text>
+<rect x="68" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="135" y="468" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">冷风机房</text>
+<text x="135" y="493" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">霜绒套</text>
+<rect x="244" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="311" y="479" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">白雾长廊</text>
+<rect x="420" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="487" y="468" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">霜花陈列室</text>
+<text x="487" y="493" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">心 · 件</text>
+<rect x="596" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="663" y="468" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">第九货架</text>
+<text x="663" y="493" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">深夜配送员</text>
+<rect x="68" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="135" y="595" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">退货坡</text>
+<rect x="244" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="311" y="584" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">锯冰场</text>
+<text x="311" y="609" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">打蜡靴</text>
+<rect x="420" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="487" y="595" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">雪橇车站</text>
+<rect x="596" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#99ceff" stroke-width="2"/>
+<text x="663" y="584" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">解冻间</text>
+<text x="663" y="609" text-anchor="middle" font-weight="600" font-size="14" fill="#99ceff">站</text>
+<rect x="1300" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1367" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">避雷工棚</text>
+<text x="1367" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">站</text>
+<rect x="1476" y="204" width="134" height="72" rx="14" fill="#fbd245" stroke="#fbd245" stroke-width="2"/>
+<text x="1543" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">正点钟台</text>
+<text x="1543" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">引雷铜铃</text>
+<rect x="1652" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1719" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">云端平台</text>
+<text x="1719" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">管4</text>
+<rect x="1828" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1895" y="247" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">蓝铜长桥</text>
+<rect x="1300" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1367" y="363" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">旧报时室</text>
+<rect x="1476" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1543" y="363" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">电瓶仓</text>
+<rect x="1652" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1719" y="352" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">飞轮唱诗班</text>
+<text x="1719" y="377" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">心</text>
+<rect x="1828" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1895" y="352" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">鸣雷礼堂</text>
+<text x="1895" y="377" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">准点</text>
+<rect x="1300" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1367" y="468" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">落钟厅</text>
+<text x="1367" y="493" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">小雷</text>
+<rect x="1476" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1543" y="468" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">跳火走廊</text>
+<text x="1543" y="493" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">搪瓷桶盖</text>
+<rect x="1652" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1719" y="479" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">高压水箱</text>
+<rect x="1828" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1895" y="479" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">铜线巷</text>
+<rect x="1300" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1367" y="584" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">升空月台</text>
+<text x="1367" y="609" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">站</text>
+<rect x="1476" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1543" y="595" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">倒走的表</text>
+<rect x="1652" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1719" y="595" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">静电梯</text>
+<rect x="1828" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#fbd245" stroke-width="2"/>
+<text x="1895" y="584" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">上弦室</text>
+<text x="1895" y="609" text-anchor="middle" font-weight="600" font-size="14" fill="#fbd245">引雷针</text>
+<rect x="772" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="839" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">未寄出的信</text>
+<text x="839" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#c3a0ff">白纸</text>
+<rect x="948" y="204" width="134" height="72" rx="14" fill="#c3a0ff" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1015" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#0e2630">零号清洗机</text>
+<text x="1015" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#0e2630">零号清洗机</text>
+<rect x="1124" y="204" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1191" y="236" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">名字回收站</text>
+<text x="1191" y="261" text-anchor="middle" font-weight="600" font-size="14" fill="#c3a0ff">档案员</text>
+<rect x="772" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="839" y="363" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">昨夜的梦</text>
+<rect x="948" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1015" y="352" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">漂白中枢</text>
+<text x="1015" y="377" text-anchor="middle" font-weight="600" font-size="14" fill="#c3a0ff">站</text>
+<rect x="1124" y="320" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1191" y="363" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">逆行管道</text>
+<rect x="772" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="839" y="479" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">封存车间</text>
+<rect x="948" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1015" y="468" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">分拣月台</text>
+<text x="1015" y="493" text-anchor="middle" font-weight="600" font-size="14" fill="#c3a0ff">心</text>
+<rect x="1124" y="436" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1191" y="479" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">拟态试验场</text>
+<rect x="772" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="839" y="595" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">旧厂通风口</text>
+<rect x="948" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1015" y="584" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">缺勤登记处</text>
+<text x="1015" y="609" text-anchor="middle" font-weight="600" font-size="14" fill="#c3a0ff">站</text>
+<rect x="1124" y="552" width="134" height="72" rx="14" fill="#193943" stroke="#c3a0ff" stroke-width="2"/>
+<text x="1191" y="584" text-anchor="middle" font-weight="600" font-size="19" fill="#fff6db">遗失的脸</text>
+<text x="1191" y="609" text-anchor="middle" font-weight="600" font-size="14" fill="#c3a0ff">管5</text>
+<rect x="60" y="1362" width="1910" height="69" rx="14" fill="#183e48" stroke="none" stroke-width="2"/>
+<text x="92" y="1406" text-anchor="start" font-weight="600" font-size="20" fill="#ffd379">金框线标记门禁，箭头从插销侧指出。实色房间为起点或首领。</text>
+<text x="1938" y="1406" text-anchor="end" font-weight="600" font-size="20" fill="#fff6db">站 / 维修站       心 / 体力上限       件 / 错投包裹       管 / 同号管口互通</text>
+</svg>

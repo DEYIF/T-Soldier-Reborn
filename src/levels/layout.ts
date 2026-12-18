@@ -1,5 +1,6 @@
+import { chambers, passages, type Bounds } from './castle.ts'
 // 格子中心是整数坐标。所有区域共用一张平面，过门不切换场景。
-export const rooms = [
+const baseRooms = [
   { id: 'lobby', name: '复生大厅', x0: -6, x1: 6, z0: -4, z1: 4 },
   { id: 'drain', name: '沉泥池', x0: -20, x1: -10, z0: -4, z1: 4 },
   { id: 'tools', name: '检修工坊', x0: -20, x1: -10, z0: -17, z1: -9 },
@@ -7,7 +8,7 @@ export const rooms = [
   { id: 'vault', name: '失物库', x0: 10, x1: 20, z0: -17, z1: -9 },
   { id: 'cloister', name: '屋顶花圃', x0: 10, x1: 20, z0: -4, z1: 4 },
 ] as const
-export const halls = [
+const baseHalls = [
   { id: 'west', x0: -9, x1: -7, z0: -1, z1: 1 },
   { id: 'stairs', x0: -17, x1: -15, z0: -8, z1: -5 },
   { id: 'service', x0: -9, x1: -7, z0: -14, z1: -12 },
@@ -18,10 +19,26 @@ export const halls = [
 ] as const
 
 export type Point = { x: number; z: number }
-export const floor = [...rooms, ...halls]
-export type Area = (typeof floor)[number]
+export const rooms: (Bounds & { name: string })[] = [
+  ...baseRooms.map((r) => ({ ...r, zone: 'hub' as const })),
+  ...chambers,
+]
+export const halls: Bounds[] = [...baseHalls.map((r) => ({ ...r, zone: 'hub' as const })), ...passages]
+export const floor: Bounds[] = [...rooms, ...halls]
+export type Area = Bounds
+const grid = new Map<number, Area>()
+const key = (x: number, z: number) => x * 512 + z
+for (const r of floor) {
+  for (let z = r.z0; z <= r.z1; z++)
+    for (let x = r.x0; x <= r.x1; x++) {
+      const n = key(x, z)
+      if (grid.has(n)) throw Error('Overlapping floor at ' + x + ',' + z + ' ' + r.id)
+      grid.set(n, r)
+    }
+}
 export function areaAt(x: number, z: number) {
-  return floor.find((r) => x >= r.x0 - 0.5 && x <= r.x1 + 0.5 && z >= r.z0 - 0.5 && z <= r.z1 + 0.5)
+  if (Math.abs(x) > 150 || Math.abs(z) > 150) return
+  return grid.get(key(Math.round(x), Math.round(z)))
 }
 export const gates = [
   { id: 'west', x: -6.55, z: 0, side: true },

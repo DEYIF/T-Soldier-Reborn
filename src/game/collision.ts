@@ -1,6 +1,8 @@
-import { areaAt, coils, gates, intake, reviver, type GateId, type Point } from '../levels/layout.ts'
+import { areaAt, coils, gates, intake, reviver, type Point } from '../levels/layout.ts'
+import { locks, terrainAt } from '../levels/castle.ts'
 
-export type Doors = Record<GateId, boolean>
+export type Doors = Record<string, boolean>
+const barriers = [...gates, ...locks]
 export function distance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.z - b.z)
 }
@@ -13,7 +15,16 @@ const obstacles = [
 export function blocked(x: number, z: number, doors: Doors, r = 0.34) {
   if (!areaAt(x - r, z - r) || !areaAt(x + r, z - r) || !areaAt(x - r, z + r) || !areaAt(x + r, z + r))
     return true
-  for (const g of gates) {
+  const area = areaAt(x, z)
+  if (
+    area &&
+    terrainAt(area.id).some(
+      (t) => t.kind === 'stone' && Math.abs(t.x - x) < t.w / 2 + r && Math.abs(t.z - z) < t.d / 2 + r,
+    )
+  )
+    return true
+  for (const g of barriers) {
+    if (Math.abs(g.x - x) > 2.5 || Math.abs(g.z - z) > 2.5) continue
     if (doors[g.id]) continue
     const dx = Math.abs(x - g.x),
       dz = Math.abs(z - g.z)

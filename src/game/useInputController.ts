@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { Shift } from './shift'
+import { elements } from '../levels/castle'
 
 export function useInputController(game: Shift) {
   useEffect(() => {
@@ -15,7 +16,8 @@ export function useInputController(game: Shift) {
       game.aim = null
     }
     function down(e: KeyboardEvent) {
-      if (e.code === 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return
+      if (e.ctrlKey || e.altKey || e.metaKey) return
+      if (e.code === 'Tab' && game.phase !== 'title') e.preventDefault()
       if (e.target instanceof HTMLButtonElement && (e.code === 'Enter' || e.code === 'Space')) return
       const k = e.code
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft'].includes(k)) e.preventDefault()
@@ -32,9 +34,10 @@ export function useInputController(game: Shift) {
         if (k === 'Enter') game.phase === 'down' ? game.retry() : game.setPhase('play')
         return
       }
-      if (k === 'Escape' || k === 'KeyM') {
+      if (k === 'Escape' || k === 'KeyM' || k === 'Tab') {
         clear()
-        game.setPhase(game.phase !== 'play' ? 'play' : k === 'KeyM' ? 'map' : 'pause')
+        const next = k === 'KeyM' ? 'map' : k === 'Tab' ? 'book' : 'pause'
+        game.setPhase(game.phase === next || (k === 'Escape' && game.phase !== 'play') ? 'play' : next)
         return
       }
       if (game.phase !== 'play') return
@@ -42,6 +45,10 @@ export function useInputController(game: Shift) {
       sync()
       if (k === 'KeyF' || k === 'KeyJ') game.sweep()
       if (k === 'KeyQ') game.fling()
+      if (/^Digit[1-8]$/.test(k)) game.select(elements[Number(k[5]) - 1])
+      if (k === 'KeyR') game.action('slam')
+      if (k === 'KeyX') game.action('hook')
+      if (k === 'KeyC') game.action('guard')
       if (k === 'KeyE' || k === 'Enter') game.interact()
       if (k === 'Space' || k === 'ShiftLeft') game.roll()
     }
@@ -56,11 +63,16 @@ export function useInputController(game: Shift) {
     function save() {
       game.save()
     }
+    function wheel(e: WheelEvent) {
+      if (game.phase === 'play' && !game.dialogue && e.deltaY) game.wheel(Math.sign(e.deltaY))
+    }
+    window.addEventListener('wheel', wheel, { passive: true })
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     window.addEventListener('blur', blur)
     window.addEventListener('pagehide', save)
     return () => {
+      window.removeEventListener('wheel', wheel)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)

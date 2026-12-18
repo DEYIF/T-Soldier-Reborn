@@ -1,3 +1,5 @@
+import { CastleMusic, type Cue } from './music.ts';
+
 /**
  * 零依赖 Web Audio 合成音效引擎
  * 在首次交互时唤醒 AudioContext，提供爽快Q弹的玩具风打击/互动反馈。
@@ -5,17 +7,56 @@
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private music = new CastleMusic();
+  private effects?: GainNode;
+  private listening = false;
+
+  private visibility = () => {
+    if (!this.ctx) return;
+    if (document.hidden || this.muted) this.music.stop();
+    if (this.effects) this.effects.gain.value = document.hidden || this.muted ? 0 : 1;
+  };
+
+  private unlock = () => {
+    window.removeEventListener('pointerdown', this.unlock);
+    window.removeEventListener('keydown', this.unlock);
+    this.ensureCtx();
+  };
+
+  public score(zone: Cue, boss: boolean, playing: boolean) {
+    if (typeof window === 'undefined') return;
+    if (!playing || this.muted || document.hidden) {
+      this.music.stop();
+      return;
+    }
+    if (!this.ctx && !this.listening) {
+      this.listening = true;
+      window.addEventListener('pointerdown', this.unlock);
+      window.addEventListener('keydown', this.unlock);
+    }
+    if (this.ctx?.state === 'running') this.music.request(this.ctx, zone, boss);
+  }
 
   public setMuted(m: boolean) {
     this.muted = m;
+    this.visibility();
   }
 
   private ensureCtx(): AudioContext | null {
-    if (this.muted || typeof window === 'undefined') return null;
+    if (this.muted || typeof window === 'undefined' || document.hidden) return null;
     if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
-        this.ctx = new AudioCtx();
+        try {
+          this.ctx = new AudioCtx();
+          this.effects = this.ctx.createGain();
+          this.effects.connect(this.ctx.destination);
+          document.addEventListener('visibilitychange', this.visibility);
+        } catch {
+          return null;
+        }
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
@@ -30,7 +71,7 @@ class SoundEngine {
     duration: number,
     type: OscillatorType = 'sine',
     volume = 0.14,
-    delay = 0
+    delay = 0,
   ) {
     const ctx = this.ensureCtx();
     if (!ctx) return;
@@ -47,7 +88,11 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.effects!);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
