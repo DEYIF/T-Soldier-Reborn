@@ -58,7 +58,8 @@ function showEnemy(pools: Pools, f: Foe, time: number) {
   const hit = f.hurt / 0.23
   const beat = time * 3.83 + f.offset
   const spring = f.stun ? 0 : Math.sin(beat * 3) * f.move
-  const tall = 1 + Math.sin(beat) * 0.028 + spring * 0.064 - charge * 0.11 - hit * 0.135
+  const tired = Math.min(1, f.exposed * 5)
+  const tall = 1 + Math.sin(beat) * 0.028 + spring * 0.064 - charge * 0.11 - hit * 0.135 - tired * 0.13
   const wide = 1 / Math.sqrt(tall)
   const y =
     0.019 +
@@ -119,6 +120,13 @@ function showEnemy(pools: Pools, f: Foe, time: number) {
     const r = f.boss ? 0.95 : 0.507
     piece(pools, 'hoop', status || (f.phase ? danger : gold), x, 0.097, z, r, 1, r)
   }
+  if (tired && !status) {
+    for (let i = 0; i < 3; ++i) {
+      const a = time * 6 + i * 2.094
+      const r = 0.069 * tired
+      piece(pools, 'dot', safe, x + Math.sin(a) * 0.415, y + 1.24, z + Math.cos(a) * 0.415, r, r, r)
+    }
+  }
   if (status) {
     const r = f.boss ? 0.85 : 0.464
     for (const phase of [0, Math.PI]) {
@@ -164,9 +172,10 @@ function showAttack(pools: Pools, h: Hazard) {
       piece(pools, 'hoop', h.reflected ? safe : danger, x, 0.12, z, 0.231, 1, 0.231)
     }
   } else if (kind === 'beam' || kind === 'charge') {
-    const cx = x + (length * sin) / 2,
-      cz = z + (length * cos) / 2
-    piece(pools, 'lane', danger, cx, 0.115, cz, radius * 2, 1, length, angle)
+    const traveled = kind === 'charge' && !primed ? Math.min(length, age * h.speed) : 0
+    const cx = x + ((length + traveled) * sin) / 2,
+      cz = z + ((length + traveled) * cos) / 2
+    piece(pools, 'lane', danger, cx, 0.115, cz, radius * 2, 1, length - traveled, angle)
     for (const side of [-1, 1]) {
       piece(
         pools,
@@ -177,9 +186,25 @@ function showAttack(pools: Pools, h: Hazard) {
         cz - side * radius * sin,
         0.053,
         0.035,
-        length,
+        length - traveled,
         angle,
       )
+    }
+    if (kind === 'charge') {
+      piece(pools, 'hoop', color, x + sin * length, 0.119, z + cos * length, radius, 1, radius)
+      if (primed)
+        piece(
+          pools,
+          'strip',
+          hot,
+          x + sin * length * t,
+          0.13,
+          z + cos * length * t,
+          radius * 1.8,
+          0.03,
+          0.07,
+          angle,
+        )
     }
     if (!primed && kind === 'beam')
       piece(pools, 'strip', hot, cx, 0.264, cz, radius * 0.55, 0.18, length, angle)

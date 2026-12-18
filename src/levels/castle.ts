@@ -18,7 +18,7 @@ export const skills = [
     name: '拧水夹',
     key: '1',
     color: '#d19cff',
-    desc: 'F 从铜盘或残骸取胶，Q 甩出。卡住齿轮、粘住追兵。',
+    desc: '左键从铜盘或残骸取胶，右键甩出。卡住齿轮、粘住追兵。',
   },
   {
     id: 'water',
@@ -207,7 +207,7 @@ const bounds = (id: string) => {
   return { id, x, z, zone: 'hub' as const, x0: x - (x ? 5 : 6), x1: x + (x ? 5 : 6), z0: z - 4, z1: z + 4 }
 }
 const lockNames: Record<string, string> = {
-  start: '检修总闸',
+  start: '蒸汽压力闸',
   all: '七枚复生印',
   lever: '背面插销',
   water: '高温喷火口',
@@ -264,12 +264,12 @@ roads(
   'JG',
   'GD',
   'DA/battle',
-  'AB/lever',
+  'AB/water',
   'FE',
   'EH/glue',
   'HG',
-  'EB/lever',
-  'HI/lever',
+  'EB/glue',
+  'HI/acid',
 )
 link('bathG', 'forgeL', 'seal:bath')
 link('bathI', 'gardenI', 'seal:bath')
@@ -376,12 +376,12 @@ roads(
   'HK/lever',
   'EB/relay',
 )
-link('bathA', 'drain', 'lever')
-link('bathC', 'cloister', 'lever')
-link('mineH', 'drain', 'lever')
-link('millE', 'cloister', 'lever')
-link('mineD', 'tools', 'lever')
-link('millA', 'vault', 'lever')
+link('bathA', 'drain', 'fire')
+link('bathC', 'cloister', 'water')
+link('mineH', 'drain', 'echo')
+link('millE', 'cloister', 'acid')
+link('mineD', 'tools', 'frost')
+link('millA', 'vault', 'wind')
 
 link('iceP', 'coreJ', 'all')
 link('stormM', 'coreL', 'all')

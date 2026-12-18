@@ -8,6 +8,7 @@ import { areaAt } from '../levels/layout'
 import { tubes } from '../game/hatches'
 import { crew } from '../game/crew'
 import { Gate, Toolbox } from './Machines'
+import { DoorParts } from './DoorParts'
 import { Spot, Spill } from './VfxLayer'
 import { assemble, brass, deep, teal, cream, ink, copper, red } from './machines/parts'
 
@@ -193,32 +194,12 @@ function Item({ n, done }: { n: Fixture; done: boolean }) {
   )
 }
 function LockModel({ door: l, open }: { door: Lock; open: boolean }) {
-  const color = skills.find((s) => s.id === l.rule)?.color ?? (l.rule === 'lever' ? '#ffecbc' : '#ffe993')
   return (
     <group position={[l.x, 0, l.z]}>
       <group rotation={[0, l.side ? Math.PI / 2 : 0, 0]}>
         <Gate open={open} />
       </group>
-      {!open && (
-        <>
-          {l.rule === 'hook' && (
-            <group position={[0, 1.8, 0]} scale={0.6}>
-              <Model geo={post} />
-            </group>
-          )}
-          {l.rule === 'lever' && (
-            <mesh position={[-l.dx * 0.46, 0.89, -l.dz * 0.46]}>
-              <sphereGeometry args={[0.22, 12, 8]} />
-              <meshStandardMaterial color="#f96b2e" />
-            </mesh>
-          )}
-          <Mark text={l.label} color={color} y={2.45} />
-          <mesh position-y={0.04} rotation-x={-Math.PI / 2}>
-            <planeGeometry args={[l.side ? 0.67 : 2.75, l.side ? 2.75 : 0.67]} />
-            <meshBasicMaterial transparent opacity={0.5} color={color} />
-          </mesh>
-        </>
-      )}
+      {!open && <DoorParts door={l} />}
     </group>
   )
 }

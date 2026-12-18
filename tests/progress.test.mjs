@@ -20,32 +20,27 @@ afterEach(() => {
   else delete globalThis.localStorage
 })
 
-// Serialized shape of a finished 1.0 game, before the campaign fields existed.
-function legacy() {
-  localStorage.setItem(
-    'castle-nightshift.1',
-    JSON.stringify({
-      doors: { west: true, stairs: true, service: true, shortcut: true, east: false, back: false },
-      deliveries: 2,
-      firstBadge: 1,
-      carrying: false,
-      upgrade: true,
-      repaired: true,
-      complete: true,
-      bonus: false,
-      visited: ['lobby', 'west', 'drain', 'stairs', 'tools', 'service', 'pump', 'shortcut'],
-      spills: [{ x: -12, z: 0 }],
-      x: 0.4,
-      z: -0.7,
-      loaded: true,
-      defeated: [true, false, true, false, false, false, false],
-    }),
-  )
-  return resume()
+function afterPrologue() {
+  const g = new Shift()
+  g.startGame()
+  g.finishStory()
+  // Use the current game's hand-in and save format from the repaired pump onward.
+  Object.assign(g, { deliveries: 2, firstBadge: 1, upgrade: true, repaired: true })
+  Object.assign(g.doors, { west: true, stairs: true, service: true, shortcut: true })
+  g.visited.push('west', 'drain', 'stairs', 'tools', 'service', 'pump', 'shortcut')
+  g.spills.push({ x: -12, z: 0 })
+  g.enemies[0].alive = g.enemies[2].alive = false
+  g.player.loaded = true
+  place(g, { x: intake.x, z: intake.z + 1.2 })
+  g.interact()
+  dismiss(g)
+  assert.equal(g.phase, 'end')
+  g.setPhase('play')
+  return g
 }
 function resume() {
   const g = new Shift()
-  g.begin(true)
+  g.startGame()
   assert.equal(g.phase, 'play')
   assert.equal(g.dialogue, null)
   return g
@@ -77,8 +72,8 @@ function collect(g, n) {
   assert.ok(g.found.includes(n.id))
 }
 
-test('a completed 1.0 save continues past the prologue and round-trips', () => {
-  const game = legacy()
+test('a completed prologue round-trips and restores access to the baths', () => {
+  const game = afterPrologue()
   for (const g of [game, resume()]) {
     assert.equal(g.complete, true)
     assert.equal(g.finished, false)
@@ -87,18 +82,20 @@ test('a completed 1.0 save continues past the prologue and round-trips', () => {
     assert.ok(g.doors.shortcut && g.doors['lobby-bathB'])
     assert.ok(!g.doors.east && !g.doors['pump-coreK'])
     assert.ok(g.found.includes('station-lobby'))
+    assert.equal(g.checkpoint, 'station-lobby')
     assert.equal(g.enemies[0].alive, false)
     assert.equal(g.enemies[1].alive, true)
     assert.equal(g.firstBadge, 1)
     assert.deepEqual(g.spills, [{ x: -12, z: 0 }])
     assert.equal(g.rescued, 0)
   }
-  game.dz = 1
-  until(game, () => game.room === 'bathB')
+  const loaded = resume()
+  loaded.dz = 1
+  until(loaded, () => loaded.room === 'bathB')
 })
 
 test('loading preserves low health, and a death returns to the station like a retry', () => {
-  const g = legacy()
+  const g = afterPrologue()
   collect(
     g,
     nodes.find((n) => n.id === 'station-bathB'),
@@ -121,7 +118,7 @@ test('loading preserves low health, and a death returns to the station like a re
 })
 
 test('a fatal hit from a prologue monster counts once, including after reload', () => {
-  const g = legacy()
+  const g = afterPrologue()
   place(g, { x: -17.9, z: 1.5 })
   g.hp = 1
   until(g, () => g.phase === 'down')
@@ -130,7 +127,7 @@ test('a fatal hit from a prologue monster counts once, including after reload', 
 })
 
 test('the mill shortcut can only unlatch from inside the boss room', () => {
-  const g = legacy()
+  const g = afterPrologue()
   const gate = locks.find((l) => [l.room, l.to].sort().join('/') === 'millB/millF')
   for (const [z, open] of [
     [gate.z + 1, false],
@@ -144,7 +141,7 @@ test('the mill shortcut can only unlatch from inside the boss room', () => {
 })
 
 test('the bath boss cannot be damaged for free from the connecting passage', () => {
-  const g = legacy()
+  const g = afterPrologue()
   collect(
     g,
     nodes.find((n) => n.kind === 'skill' && n.data === 'water'),
@@ -174,7 +171,7 @@ function handIn(g) {
 }
 
 test('free exploration after the ordinary ending can complete the 14-person roster and change the ending', () => {
-  const g = legacy()
+  const g = afterPrologue()
   const friends = nodes.filter((n) => n.kind === 'friend')
   assert.equal(friends.length, 14)
   // Start from the final hand-in with one of the optional rescues outstanding.
@@ -196,7 +193,7 @@ test('free exploration after the ordinary ending can complete the 14-person rost
 })
 
 test('rescued staff return to distinct reachable jobs in the six original rooms', () => {
-  const g = legacy()
+  const g = afterPrologue()
   assert.equal(crew.length, 14)
   assert.equal(new Set(crew.map((c) => c.room)).size, 6)
   for (const c of crew)
@@ -235,7 +232,7 @@ test('the optional passages cannot bypass the prologue', () => {
 })
 
 test('an optional passage requires discovery and remains usable in both directions after reload', () => {
-  const g = legacy()
+  const g = afterPrologue()
   const t = tubes[0]
   collect(
     g,
@@ -261,7 +258,7 @@ test('an optional passage requires discovery and remains usable in both directio
 })
 
 test('all optional routes land on traversable tiles and the last one respects seal progression', () => {
-  const g = legacy()
+  const g = afterPrologue()
   collect(
     g,
     nodes.find((n) => n.kind === 'skill' && n.data === 'lamp'),

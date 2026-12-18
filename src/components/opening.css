@@ -1,0 +1,173 @@
+.opening {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: radial-gradient(ellipse at 40% 27%, #235259, #102b35 60%, #0b1e28);
+  color: #fff4d3;
+}
+.folio {
+  width: min(92vw, 131vh, 1160px);
+  padding: 12px 0;
+  margin: auto;
+}
+.folio-nav,
+.folio-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.folio-nav {
+  margin: 0 0.5rem 1.3vh;
+  font-size: clamp(13px, 1.9vh, 18px);
+  color: #eedeb5;
+}
+.folio-nav span {
+  letter-spacing: 0.17em;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.folio-nav span i {
+  width: 2.8em;
+  height: 2px;
+  background: #fbbc52;
+}
+.folio button {
+  border: 0;
+  padding: 8px 5px;
+  background: transparent;
+  color: inherit;
+  font-size: clamp(13px, 2.05vh, 19px);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.folio button:hover {
+  color: white;
+  transform: translateY(-1px);
+}
+.folio button:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.comic-paper {
+  background: #fff0c9;
+  padding: clamp(5px, 0.95vh, 12px);
+  border-radius: 3px;
+  box-shadow:
+    0 3px 0 #c9a573,
+    0 16px 46px #00121b88;
+  transform: rotate(-0.35deg);
+}
+.leaf {
+  animation: reveal-page 0.33s ease-out;
+  cursor: pointer;
+  color: #202733;
+}
+.leaf svg {
+  width: 100%;
+  display: block;
+  border: 4px solid #1e2632;
+  box-sizing: border-box;
+  background: #f6c572;
+}
+.narrator {
+  margin: 1.9vh 2.6% 1.4vh;
+}
+.narrator b {
+  font-weight: 900;
+  font-size: clamp(19px, 3.45vh, 34px);
+  line-height: 1.25;
+  letter-spacing: 0.025em;
+}
+.narrator p {
+  font-size: clamp(14px, 2.24vh, 22px);
+  line-height: 1.6;
+  font-weight: 600;
+  margin: 0.45vh 0 0;
+}
+.folio-controls {
+  position: relative;
+  margin: 2.6vh 0.2rem 0;
+}
+.page-tally {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.page-tally i {
+  width: 9px;
+  height: 9px;
+  transform: skewX(-15deg);
+  background: #668489;
+}
+.page-tally i.here {
+  width: 24px;
+  background: #ffc852;
+}
+.folio button.turn-page {
+  border-radius: 10px;
+  padding: 0.63em 1.2em;
+  background: #ffcb55;
+  color: #192c36;
+  box-shadow: 0 4px #b47531;
+}
+.folio button.turn-page:hover {
+  background: #ffda7e;
+}
+@keyframes reveal-page {
+  from {
+    opacity: 0.45;
+    transform: translateX(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tap-note {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes wear-off {
+  0% {
+    transform: translateX(120px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@media (max-width: 600px) {
+  .page-tally {
+    gap: 4px;
+  }
+  .folio {
+    width: 95vw;
+  }
+  .folio button {
+    gap: 4px;
+  }
+  .narrator {
+    margin: 2vh 3%;
+  }
+  .folio button.turn-page {
+    padding: 0.65em 0.8em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening * {
+    animation: none !important;
+  }
+}

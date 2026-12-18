@@ -2,13 +2,6 @@
 .hud .sq {
   position: relative;
 }
-.hud .foot {
-  width: max-content;
-  max-width: 94vw;
-}
-.hud .keys {
-  justify-content: center;
-}
 .hud .health {
   max-width: 162px;
 }
@@ -53,23 +46,11 @@
   background: #0e2835e8;
   border: 1px solid #aacbc544;
 }
-.hotbar b {
-  position: absolute;
-  color: #fff4d2;
-  font-size: 10px;
-  bottom: -3px;
-  right: 1px;
-  text-shadow: 0 1px 4px #163039;
-}
 .hotbar button[aria-pressed='true'] {
   color: #0e2835;
   background: var(--tone);
   border-color: #fff1b9;
   box-shadow: 0 2px 0 #0e2835;
-}
-.hotbar button[aria-pressed='true'] b {
-  color: #0e2835;
-  text-shadow: none;
 }
 .charge,
 .task.boss-bar div {
@@ -104,6 +85,76 @@
 }
 .pause-links {
   gap: 12px;
+}
+.mouse-guide {
+  width: 100%;
+  max-width: 440px;
+  margin: 12px auto;
+  background: radial-gradient(ellipse at 50% 100%, #18414a, #0b2530 80%);
+  border: 1px solid #94c2ba42;
+  border-radius: 14px;
+}
+.mouse-key,
+.wheel-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.mouse-key {
+  border-right: 1px solid #172e3844;
+  padding-right: 10px;
+}
+.wheel-hint {
+  margin-top: 8px;
+  background: #102e38eb;
+  color: #93ffda;
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid #8cd0c2aa;
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wheel-hint {
+    animation: wheel-arrival 4.6s ease forwards;
+  }
+}
+@keyframes wheel-arrival {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  8%,
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+section.pause-room {
+  padding: clamp(14px, 3vh, 26px);
+}
+.pause-room .minor {
+  font-size: 14px;
+  padding: 11px 8px;
+}
+.pause-room .restart {
+  color: #ffaf91;
+  border-color: #f897734f;
+}
+.pause-room h2 {
+  margin: 8px 0;
+}
+.pause-room p {
+  margin: 8px 0 14px;
+  font-size: 15px;
+}
+.pause-room .control-sheet {
+  margin: 13px 0 6px;
+  gap: 10px 8px;
+}
+.pause-room .primary {
+  margin-top: 16px;
 }
 section.training {
   width: min(94vw, 540px);
@@ -617,10 +668,6 @@ section.handbook {
   .hotbar button {
     height: 29px;
     width: 29px;
-  }
-  .hud .foot {
-    width: max-content;
-    max-width: 94vw;
   }
   .map-body {
     grid-template-columns: 203px minmax(0, 1fr);

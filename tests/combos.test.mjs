@@ -2,12 +2,26 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Shift } from '../src/game/shift.ts'
 import { nodes, terrainAt, locks, roomById } from '../src/levels/castle.ts'
+import { intake } from '../src/levels/layout.ts'
 
-function setup(room, ...skills) {
+function afterPrologue() {
   const g = new Shift()
   g.save = () => {}
-  g.begin(false, true)
+  g.begin()
+  // Stage the return to the hopper. The real hand-in opens the south door.
+  Object.assign(g, { deliveries: 2, upgrade: true, repaired: true })
+  Object.assign(g.doors, { west: true, stairs: true, service: true, shortcut: true })
+  g.visited.push('west', 'drain', 'stairs', 'tools', 'service', 'pump', 'shortcut')
+  Object.assign(g.player, { x: intake.x, z: intake.z + 1.2 })
+  g.interact()
   while (g.dialogue) g.advance()
+  assert.equal(g.phase, 'end')
+  g.setPhase('play')
+  return g
+}
+
+function setup(room, ...skills) {
+  const g = afterPrologue()
   const spot = roomById[room]
   Object.assign(g.player, { x: spot.x, z: spot.z })
   g.room = room
@@ -27,10 +41,8 @@ function aim(g, el, point) {
 }
 const relayDoor = (room) => locks.find((l) => l.rule === 'relay' && l.room === room).id
 
-test('a late start leaves both optional branches intact and gives one attachment', () => {
-  const g = new Shift()
-  g.save = () => {}
-  g.begin(false, true)
+test('the workshop route unlocks the south door and leaves both optional branches intact', () => {
+  const g = afterPrologue()
   assert.ok(g.doors['lobby-bathB'] && g.complete && g.has('glue') && g.doors.shortcut)
   assert.ok(!g.has('water') && !g.doors.east && !g.doors.back && !g.bonus)
   assert.equal(g.visited.filter((id) => ['tools', 'lobby', 'drain', 'pump'].includes(id)).length, 4)

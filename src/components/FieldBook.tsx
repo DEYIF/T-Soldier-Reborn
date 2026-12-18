@@ -21,7 +21,6 @@ import {
   Map,
   Medal,
   Milestone,
-  Mouse,
   Navigation,
   PaintBucket,
   RadioTower,
@@ -71,27 +70,105 @@ const seals = Object.keys(zones).length - 1
 const countRooms = (game: Shift) => rooms.filter((r) => game.visited.includes(r.id)).length
 
 const controls = [
-  ['WASD', '移动 · 也可用方向键'],
-  ['鼠标', '转身瞄准'],
-  ['F', '挥扫 · 鼠标左键'],
+  ['WASD', '移动'],
+  ['空格', '翻滚闪避'],
   ['E', '互动 / 继续对话'],
-  ['Space', '翻滚闪避'],
-  ['Q', '甩出 · 鼠标右键'],
-  ['1–8', '切换元素 · 也可用滚轮'],
   ['M', '巡查地图'],
   ['Tab', '员工手册'],
   ['Esc', '暂停 / 返回'],
 ]
+
+// One mouse drawing for the reference panel and the smaller in-world prompts.
+type Button = 'left' | 'right' | 'wheel' | 'all'
+function MouseBody({ active }: { active: Button }) {
+  const paint = (key: Button, color: string) => (active === 'all' || active === key ? color : '#44717a')
+  return (
+    <g stroke="#0d2933" strokeWidth="2.4" strokeLinejoin="round">
+      <rect x="1" y="3" width="58" height="79" rx="28" fill="#47737a" />
+      <rect x="1" y="1" width="58" height="76" rx="28" fill="#eef3dc" />
+      <path d="M30 1 Q1 1 1 30 V38 H30Z" fill={paint('left', '#ffce57')} />
+      <path d="M30 1 Q59 1 59 30 V38 H30Z" fill={paint('right', '#ff9581')} />
+      <rect x="24" y="10" width="12" height="24" rx="6" fill={paint('wheel', '#66f1ce')} />
+      <path d="M28 19h4m-4 5h4" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="m30 47 2.4 5.5 6 .6-4.5 4 1.3 5.9-5.2-3.1-5.2 3.1 1.3-5.9-4.5-4 6-.6Z"
+        fill="#78a4a0"
+        stroke="none"
+      />
+    </g>
+  )
+}
+export function MouseKey({ active }: { active: Exclude<Button, 'all'> }) {
+  return (
+    <svg viewBox="0 0 60 84" width="19" height="27" aria-hidden="true">
+      <MouseBody active={active} />
+    </svg>
+  )
+}
+
+function MouseGuide() {
+  return (
+    <svg
+      className="mouse-guide"
+      viewBox="0 0 380 126"
+      role="img"
+      aria-label="移动鼠标瞄准，左键挥扫，右键甩出，滚轮切换工具"
+    >
+      <g transform="translate(160,30)">
+        <MouseBody active="all" />
+      </g>
+      <g fill="none" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M129 44h17l9 9h18" stroke="#ffce57" />
+        <path d="M251 44h-17l-9 9h-18" stroke="#ff9581" />
+        <path d="M190 48V18h22" stroke="#66f1ce" />
+      </g>
+      <g fill="#0d2933">
+        <circle cx="173" cy="53" r="3" />
+        <circle cx="207" cy="53" r="3" />
+        <circle cx="190" cy="48" r="3" />
+      </g>
+      <g fontWeight="800" fontSize="17">
+        <text x="119" y="50" textAnchor="end" fill="#ffce57">
+          左键
+        </text>
+        <text x="261" y="50" fill="#ff9581">
+          右键
+        </text>
+        <text x="220" y="24" fill="#66f1ce">
+          滚轮{' '}
+          <tspan fontSize="15" fill="#eef3dc">
+            切换工具
+          </tspan>
+        </text>
+      </g>
+      <g fontSize="15" fill="#eef3dc">
+        <text x="119" y="74" textAnchor="end">
+          挥扫 · 吸附
+        </text>
+        <text x="261" y="74">
+          甩出
+        </text>
+        <text x="119" y="22" textAnchor="end" fill="#b6d6d2">
+          移动鼠标瞄准
+        </text>
+      </g>
+    </svg>
+  )
+}
+
 export function Controls() {
   return (
-    <div className="control-sheet">
-      {controls.map(([key, text]) => (
-        <span key={key}>
-          <kbd>{key}</kbd>
-          {text}
-        </span>
-      ))}
-    </div>
+    <>
+      <MouseGuide />
+      <div className="control-sheet">
+        {controls.map(([key, text]) => (
+          <span key={key}>
+            <kbd>{key}</kbd>
+            {text}
+          </span>
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -183,9 +260,7 @@ function Handbook({ game: g }: Props) {
         ) : page === 'controls' ? (
           <>
             <Controls />
-            <p>
-              <Mouse size={16} /> 移动鼠标即可独立瞄准。移动时也能向身后挥扫。
-            </p>
+            <p>也可用方向键移动，F 挥扫，Q 甩出，数字键 1–8 切换工具。</p>
             <p>
               <RadioTower size={16} /> 点亮传送站后，打开地图，点击亮起的站点即可传送。
             </p>
@@ -202,7 +277,7 @@ function Handbook({ game: g }: Props) {
         ) : (
           <>
             <div className="skill-grid">
-              {[{ id: 'mop', name: '棉线拖把', key: 'F', color: '#ffd45c' }, ...skills].map((s, i) => {
+              {[{ id: 'mop', name: '棉线拖把', key: '左键', color: '#ffd45c' }, ...skills].map((s, i) => {
                 const known = i === 0 || g.has(s.id)
                 const label = known ? s.name : '尚未获得'
                 return (
@@ -213,7 +288,7 @@ function Handbook({ game: g }: Props) {
                     title={label}
                     onClick={() => setFocus(s.id)}
                     aria-pressed={focus === s.id}
-                    aria-label={label + ' ' + s.key}
+                    aria-label={label}
                   >
                     {known ? <SkillIcon id={s.id} size={24} /> : <LockKeyhole size={16} />}
                     <span>{known ? s.name : '未获得'}</span>
@@ -226,17 +301,19 @@ function Handbook({ game: g }: Props) {
               <div className="ability-title">
                 {unlocked ? <SkillIcon id={focus} size={23} /> : <CircleHelp />}
                 {unlocked ? (selected?.name ?? '棉线拖把') : '未登记的能力'}
-                {unlocked && <kbd>{selected?.key || 'F'}</kbd>}
+                {unlocked && <kbd>{isElement ? '右键' : (selected?.key ?? '左键')}</kbd>}
               </div>
               <p>
                 {unlocked
-                  ? (selected?.desc ??
-                    '挥扫能击退污泥怪、打回迎面飞来的泡泡，也能收起工牌、清掉紫胶。靠近回收斗按 E 送回工友。')
+                  ? focus === 'glue'
+                    ? '用左键从铜盘或怪物残骸上吸附紫胶。甩出的胶能粘住追兵、卡住齿轮。'
+                    : (selected?.desc ??
+                      '挥扫能击退污泥怪、打回迎面飞来的泡泡，也能收起工牌、清掉紫胶。靠近回收斗按 E 送回工友。')
                   : '继续寻找城里的检修设备。获得这项能力后，操作和用途会记在这里。'}
               </p>
               {isElement && unlocked && (
                 <div className="equip">
-                  <span>{focus === 'glue' ? '按 F 吸附紫胶' : '能量自动恢复'} · 按 Q 甩出</span>
+                  <span>滚轮切换工具 · 也可按 {selected?.key}</span>
                   <button disabled={g.element === focus} onClick={() => g.select(focus)}>
                     {g.element === focus ? (
                       <>

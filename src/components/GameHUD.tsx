@@ -1,23 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
   Castle,
-  Check,
   ChevronRight,
   Skull,
   Heart,
   Map,
   Moon,
   Pause,
+  RotateCcw,
   Sparkles,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react'
 import { skills, zones } from '../levels/castle'
-import { Controls, Ledger, ShiftEnd, SkillIcon, tint } from './FieldBook'
+import { Controls, Ledger, MouseKey, ShiftEnd, SkillIcon, tint } from './FieldBook'
 import './ledger.css'
+import { Opening } from './Opening'
 import type { Shift } from '../game/shift'
 
 type Props = { game: Shift }
@@ -30,50 +30,12 @@ function Sound({ game: g }: Props) {
     </button>
   )
 }
-function Keys({ game: g }: Props) {
-  const list = ['WASD 移动', 'F 挥扫', 'E 互动', '空格 翻滚']
-  if (g.has(g.element)) list.push('Q 甩出')
-  if (skills.slice(1, 8).some((s) => g.has(s.id))) list.push('1–8 切换')
-  for (const [id, label] of [
-    ['slam', 'R 震地'],
-    ['hook', 'X 钩索'],
-    ['guard', 'C 护盾'],
-  ]) {
-    if (g.has(id)) list.push(label)
-  }
-  list.push('M 地图', 'Tab 手册')
-  return (
-    <div className="keys">
-      {list.map((label) => (
-        <span key={label}>
-          <kbd>{label.split(' ')[0]}</kbd>
-          {label.split(' ')[1]}
-        </span>
-      ))}
-    </div>
-  )
-}
 
 function Title({ game: g }: Props) {
-  const saved = g.readSave()
-  const [view, set] = useState<'front' | 'keys' | 'reset' | 'south'>('front')
-  useEffect(() => {
-    if (view === 'front') return
-    function guard(e: KeyboardEvent) {
-      if (e.code === 'Escape') set('front')
-      // Keep the global Enter shortcut behind the handbook and reset dialog.
-      if (e.code === 'Enter') e.stopImmediatePropagation()
-    }
-    window.addEventListener('keydown', guard, true)
-    return () => window.removeEventListener('keydown', guard, true)
-  }, [view])
   return (
     <div className="title">
       <div className="badge">
         <Castle size={20} /> 魔王城环境卫生部
-      </div>
-      <div className="tools">
-        <Sound game={g} />
       </div>
       <div className="bill">
         <div className="eyebrow">
@@ -87,79 +49,70 @@ function Title({ game: g }: Props) {
         </h1>
         <p>天亮之前，把工友们带回来。</p>
         <div className="menu">
-          <button className="primary" onClick={() => g.begin(!!saved)}>
-            {saved ? '继续值班' : '打卡上班'}
-            <ArrowRight />
+          <button className="primary" onClick={() => g.startGame()}>
+            开始游戏 <ArrowRight />
           </button>
-          {saved ? (
-            <button className="minor" onClick={() => set('reset')}>
-              重新开班
-            </button>
-          ) : (
-            <button className="minor" onClick={() => set('south')}>
-              从南门出发
-            </button>
-          )}
-          <button className="minor" onClick={() => set('keys')}>
-            <BookOpen size={18} /> 员工手册
+          <button className="minor" onClick={() => g.startStory(true)}>
+            <BookOpen size={18} /> 查看背景故事
           </button>
         </div>
       </div>
-      {view !== 'front' && (
-        <div className="veil">
-          <section className={view === 'keys' ? 'training' : ''}>
-            <button className="close" onClick={() => set('front')} aria-label="关闭">
-              <X />
-            </button>
-            {view === 'keys' ? (
-              <>
-                <small>夜班组 · 岗前培训</small>
-                <h2>员工手册</h2>
-                <p>
-                  你是夜班清洁工桶仔。先扫起大厅里的发光工牌，送到复生舱旁的黄铜回收斗。工友复生后，别忘了问问他们城里的事。
-                </p>
-                <Controls />
-                <p>沿途找到的新工具会记在手册里。点亮传送站，就能从地图返回。进度自动保存在本机。</p>
-                <button className="primary" onClick={() => set('front')}>
-                  知道了
-                  <Check />
-                </button>
-              </>
-            ) : view === 'south' ? (
-              <>
-                <small>已玩过序章？</small>
-                <h2>从南门出发</h2>
-                <p>
-                  跳过复生管道的第一张工单。桶仔已领到拧水夹，大厅的南门已经打开。失物库和东边的花圃依然可以探索。
-                </p>
-                <button className="primary" onClick={() => g.begin(false, true)}>
-                  前往月泉浴场 <ArrowRight />
-                </button>
-                <button className="minor" onClick={() => set('front')}>
-                  返回
-                </button>
-              </>
-            ) : (
-              <>
-                <small>考勤室</small>
-                <h2>重新开班？</h2>
-                <p>这会替换本机的本班进度，已打开的门和领到的工具都会重置。</p>
-                <button className="primary" onClick={() => g.begin()}>
-                  重新开始
-                  <ArrowRight />
-                </button>
-                <button className="minor" onClick={() => g.begin(false, true)}>
-                  重置并从南门出发
-                </button>
-                <button className="minor" onClick={() => set('front')}>
-                  取消
-                </button>
-              </>
-            )}
-          </section>
-        </div>
-      )}
     </div>
+  )
+}
+
+function PauseMenu({ game: g }: Props) {
+  const [confirming, setConfirming] = useState(false)
+  useEffect(() => {
+    if (!confirming) return
+    function cancel(e: KeyboardEvent) {
+      if (e.code !== 'Escape') return
+      e.stopImmediatePropagation()
+      setConfirming(false)
+    }
+    window.addEventListener('keydown', cancel, true)
+    return () => window.removeEventListener('keydown', cancel, true)
+  }, [confirming])
+  if (confirming)
+    return (
+      <div role="alertdialog" aria-labelledby="restart-title" aria-describedby="restart-note">
+        <small>魔王城 · 交班室</small>
+        <h2 id="restart-title">从头开始值班？</h2>
+        <p id="restart-note">重新开始会覆盖本机存档。已探索的房间、领到的工具和接回的工友都会重置。</p>
+        <button className="primary" onClick={() => setConfirming(false)}>
+          取消，保留进度
+        </button>
+        <button className="minor restart" onClick={() => g.startStory(false)}>
+          <RotateCcw size={16} /> 确认重新开始
+        </button>
+      </div>
+    )
+  return (
+    <>
+      <small>魔王城 · 夜班组</small>
+      <h2>休息一下</h2>
+      <p>{g.goal}</p>
+      <Controls />
+      <div className="pause-links">
+        <button className="minor" onClick={() => g.setPhase('map')}>
+          <Map size={16} /> 巡查地图
+        </button>
+        <button className="minor" onClick={() => g.setPhase('book')}>
+          <BookOpen size={16} /> 员工手册
+        </button>
+      </div>
+      <button className="primary" onClick={() => g.setPhase('play')}>
+        继续值班 <ArrowRight />
+      </button>
+      <div className="pause-links">
+        <button className="minor" onClick={() => g.setPhase('title')}>
+          保存并回到标题
+        </button>
+        <button className="minor restart" onClick={() => setConfirming(true)}>
+          <RotateCcw size={16} /> 重新开始
+        </button>
+      </div>
+    </>
   )
 }
 
@@ -171,30 +124,8 @@ function Modal({ game: g }: Props) {
       ) : g.phase === 'end' ? (
         <ShiftEnd game={g} />
       ) : (
-        <section>
-          {g.phase === 'pause' && (
-            <>
-              <small>魔王城 · 夜班组</small>
-              <h2>休息一下</h2>
-              <p>{g.goal}</p>
-              <Controls />
-              <div className="pause-links">
-                <button className="minor" onClick={() => g.setPhase('map')}>
-                  <Map size={16} /> 巡查地图
-                </button>
-                <button className="minor" onClick={() => g.setPhase('book')}>
-                  <BookOpen size={16} /> 员工手册
-                </button>
-              </div>
-              <button className="primary" onClick={() => g.setPhase('play')}>
-                继续值班
-                <ArrowRight />
-              </button>
-              <button className="minor" onClick={() => g.setPhase('title')}>
-                保存并回到标题
-              </button>
-            </>
-          )}
+        <section className={g.phase === 'pause' ? 'pause-room' : ''}>
+          {g.phase === 'pause' && <PauseMenu game={g} />}
           {g.phase === 'down' && (
             <>
               <small>工伤受理处</small>
@@ -212,12 +143,46 @@ function Modal({ game: g }: Props) {
   )
 }
 
+function WheelHint({ count, talking }: { count: number; talking: boolean }) {
+  // A loaded save or an overlay remount isn't a new unlock.
+  const before = useRef(count)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    if (talking) return
+    if (before.current < 2 && count >= 2) setVisible(true)
+    before.current = count
+  }, [count, talking])
+  useEffect(() => {
+    if (!visible) return
+    const timer = window.setTimeout(() => setVisible(false), 4600)
+    return () => window.clearTimeout(timer)
+  }, [visible])
+  return visible && !talking ? (
+    <div className="wheel-hint">
+      <MouseKey active="wheel" />
+      滚动滚轮切换工具
+    </div>
+  ) : null
+}
+
+function PromptKey({ code }: { code: string }) {
+  if (code !== 'F' && code !== 'Q') return <kbd>{code}</kbd>
+  return (
+    <span className="mouse-key">
+      <MouseKey active={code === 'F' ? 'left' : 'right'} />
+      {code === 'F' ? '左键' : '右键'}
+    </span>
+  )
+}
+
 export function GameHUD({ game: g }: Props) {
   if (g.phase === 'title') return <Title game={g} />
+  if (g.phase === 'story') return <Opening game={g} />
   if (g.phase !== 'play') return <Modal game={g} />
   const equipped = skills.find((s) => s.id === g.element && g.has(s.id))
   const boss = g.combat.boss
-  const powered = skills.slice(1, 8).some((s) => g.has(s.id))
+  const available = skills.slice(0, 8).filter((s) => g.has(s.id))
+  const powered = available.some((s) => s.id !== 'glue')
   const tag = g.carrying
     ? '工友 × 1'
     : g.player.loaded && g.element === 'glue'
@@ -246,24 +211,21 @@ export function GameHUD({ game: g }: Props) {
         </div>
         {powered && !g.dialogue && (
           <div className="hotbar">
-            {skills
-              .slice(0, 8)
-              .filter((s) => g.has(s.id))
-              .map((s) => (
-                <button
-                  key={s.id}
-                  aria-label={s.name}
-                  aria-pressed={s.id === g.element}
-                  title={s.key + ' · ' + s.name}
-                  style={tint(s.color)}
-                  onClick={() => g.select(s.id)}
-                >
-                  <SkillIcon id={s.id} size={17} />
-                  <b>{s.key}</b>
-                </button>
-              ))}
+            {available.map((s) => (
+              <button
+                key={s.id}
+                aria-label={s.name}
+                aria-pressed={s.id === g.element}
+                title={s.name + ' · 滚轮切换'}
+                style={tint(s.color)}
+                onClick={() => g.select(s.id)}
+              >
+                <SkillIcon id={s.id} size={17} />
+              </button>
+            ))}
           </div>
         )}
+        <WheelHint count={available.length} talking={!!g.dialogue} />
       </div>
       {boss && boss.hp > 0 ? (
         <div className="task boss-bar">
@@ -304,13 +266,10 @@ export function GameHUD({ game: g }: Props) {
           {g.toast && <div className="toast">{g.toast}</div>}
           {g.prompt && (
             <button className="prompt" onClick={() => g.interact()}>
-              <kbd>{g.prompt.key}</kbd>
+              <PromptKey code={g.prompt.key} />
               {g.prompt.label}
             </button>
           )}
-          <div className="foot">
-            <Keys game={g} />
-          </div>
         </>
       )}
       {g.dialogue && (

@@ -19,43 +19,29 @@ import { elements, locks, nodes, zones, type Zone, type Element, type Terrain } 
 import * as campaign from './campaign.ts'
 import { hatchPrompt, uncover } from './hatches.ts'
 import { parcels, parcelPrompt, sweepParcel } from './parcels.ts'
+import { makeEnemies, stepSludge, resetSludge, hitSludge, trapSludge } from './sludge.ts'
+import { strikePipe, pipePrompt, playReply } from './knocks.ts'
 import { greet } from './crew.ts'
 
 function actor(x: number, z: number, facing = 0) {
   return { x, z, y: 0, facing, move: 0, roll: 0, swing: 0, hurt: 0, loaded: false, alive: true }
 }
-const enemySpawns = [
-  [-13, 0],
-  [-18.7, 1.5],
-  [-13.4, -14],
-  [-3, -14],
-  [1, -11.3],
-  [12.6, -2],
-  [16, -12],
-]
 const start = { x: 0, z: 1.65 }
-const makeEnemies = () =>
-  enemySpawns.map(([x, z]) => ({
-    ...actor(x, z),
-    hp: 2,
-    wind: 0,
-    cooldown: 0.6,
-    trapped: 0,
-    home: { x, z },
-  }))
-type Enemy = ReturnType<typeof makeEnemies>[number]
-export type Phase = 'title' | 'play' | 'map' | 'pause' | 'down' | 'end' | 'book'
+export type Phase = 'title' | 'story' | 'play' | 'map' | 'pause' | 'down' | 'end' | 'book'
 export type Prompt = { key: string; label: string; action?: () => void }
 type Burst = Point & { color: string; time: number }
 type Talk = { speaker: string; lines: string[]; onClose?: () => void }
 const mint = '#79ffcf',
   grape = '#d393ff'
-const storageKey = 'castle-nightshift.1'
+const storageKey = 'castle-nightshift.2'
 const near = (a: Point, b: Point, r = 1.65) => distance(a, b) <= r
 const direction = (a: Point, b: Point) => Math.atan2(b.x - a.x, b.z - a.z)
 
 export class Shift {
   phase: Phase = 'title'
+  storyReplay = false
+  knocks = ''
+  pipeReply = -1
   player = actor(start.x, start.z)
   porter = actor(-3.55, -1.55, 0.45)
   foreman = actor(1.85, -1.8, -0.45)
@@ -222,6 +208,7 @@ export class Shift {
     if (this.complete) return campaign.guide(this)
     if (this.carrying) return '把工友送进复生舱旁的回收斗'
     if (this.deliveries < 2) return this.deliveries ? '接下一位工友去复生' : '扫起地上发光的工牌'
+    if (this.doors.shortcut) return this.repaired ? '回大厅检查回收斗' : '去北门后的泵房清理回流泵'
     if (!this.doors.stairs) return this.room === 'drain' ? '清掉北门传动轮上的紫胶' : '从大厅西门下到沉泥池'
     if (!this.doors.back && !this.doors.service) {
       if (this.room === 'vault') return '从里面拉开西侧库门'
@@ -292,14 +279,28 @@ export class Shift {
     return null
   }
   save() {
-    if (this.phase === 'title') return
+    if (this.phase === 'title' || this.phase === 'story') return
     try {
       localStorage.setItem(storageKey, JSON.stringify(this.snapshot()))
     } catch {
       /* keep playing in memory */
     }
   }
-  begin(resume = false, south = false) {
+  startGame() {
+    if (this.readSave()) this.begin(true)
+    else this.startStory(false)
+  }
+  startStory(replay: boolean) {
+    this.storyReplay = replay
+    this.setPhase('story')
+    sound.uiBlip()
+  }
+  finishStory() {
+    if (this.phase !== 'story') return
+    if (this.storyReplay) this.setPhase('title')
+    else this.begin()
+  }
+  begin(resume = false) {
     const saved = resume ? this.readSave() : null
     const { onChange, muted } = this
     Object.assign(this, new Shift(), { onChange, muted })
@@ -320,25 +321,6 @@ export class Shift {
         this.retry()
         return
       }
-    } else if (south) {
-      this.deliveries = 2
-      this.upgrade = this.repaired = this.complete = true
-      Object.assign(this.doors, { west: true, stairs: true, service: true, shortcut: true })
-      this.visited.push('west', 'drain', 'stairs', 'tools', 'service', 'pump', 'shortcut')
-      this.found.push('station-lobby')
-      this.checkpoint = 'station-lobby'
-      this.enemies.slice(0, 5).forEach((e) => (e.alive = false))
-      campaign.unlocked(this)
-      this.talk(
-        '老栓 · 二号门卫',
-        '两位门卫到岗，回流泵也通了。可维修班的名字正在从花名册上消失！先去大厅南边的浴场看看。',
-        '拧水夹已经装好了。按 F 吸附，Q 甩出。按 M 查地图，Tab 翻手册。',
-      )
-    } else {
-      this.talk(
-        '交班便条 · 早班组长',
-        '大厅还有两位等着复生。用拖把扫起发光的工牌，送进回收斗。一次一位，上回他俩共用了一条尾巴。',
-      )
     }
     this.sync()
     this.save()
@@ -353,7 +335,7 @@ export class Shift {
   retry() {
     const { loaded } = this.player
     Object.assign(this.player, actor(start.x, start.z), { loaded })
-    this.enemies.forEach((e) => Object.assign(e, e.home, { wind: 0, cooldown: 1, trapped: 0 }))
+    this.enemies.forEach(resetSludge)
     this.hp = this.maxHp
     this.room = 'lobby'
     const stop = nodes.find((n) => n.kind === 'station' && this.checkpoint === n.id)
@@ -409,7 +391,7 @@ export class Shift {
       campaign.finish(this)
       return
     }
-    if (this.repaired && this.doors.shortcut && !this.complete) {
+    if (this.deliveries === 2 && this.repaired && this.doors.shortcut && !this.complete) {
       this.complete = true
       campaign.unlocked(this)
       this.found.push('station-lobby')
@@ -439,8 +421,12 @@ export class Shift {
         sound.playerHurt()
         this.talk(
           '管道里的声音',
-          '咚、咚、咚……别往下倒了！我卡在回流泵里了！',
-          '维修班？他们也在这儿。西边沉泥池的门给你顶开了，快来！',
+          this.repaired
+            ? '噗！管子通了。再按一次回收斗，拉我一把！'
+            : '咚、叮、叮、咚……别往下倒了！我卡在回流泵里了！',
+          this.doors.shortcut
+            ? '你居然知道夜班暗号？西门也开了，检修工坊还给你留了个工具箱。'
+            : '西边沉泥池开门了。你要是记得我敲的暗号，北门也有一对铜管。',
         )
       }
     } else {
@@ -496,7 +482,7 @@ export class Shift {
         sound.chestFanfare()
         this.talk(
           '领用工具 · 拧水夹',
-          '现在能把紫胶留在拖把上了。靠近紫胶按 F 吸附，按 Q 甩向前方。',
+          '现在能把紫胶留在拖把上了。靠近紫胶点左键吸附，瞄准后点右键甩出。',
           '紫胶能粘住污泥怪。铜盘里的紫胶取不完，别再拿同事的午餐盒去接了。',
         )
         this.progress()
@@ -536,7 +522,8 @@ export class Shift {
       if (r.id === 'pump' || r.id === 'stairs') {
         if (this.isStuck(r.id)) return mop('擦掉齿轮上的紫胶')
       } else if (!this.isStuck(r.id)) {
-        if (p.loaded) return { key: 'Q', label: '把紫胶甩上齿轮' }
+        if (this.element === 'frost') return { key: 'Q', label: '冻住齿轮' }
+        if (p.loaded && this.element === 'glue') return { key: 'Q', label: '把紫胶甩上齿轮' }
         return check('查看制动器', () =>
           this.talk('安全警告', '齿轮停转时，安全门会自动弹开。严禁将紫胶、污泥怪等黏性物质靠近制动器！'),
         )
@@ -544,10 +531,12 @@ export class Shift {
     }
     if (this.spills.some((s) => near(p, s, 1.9)) || sources.some((s) => near(p, s, 1.9)))
       return mop(this.upgrade ? '吸附紫胶' : '清扫紫胶')
-    if (!this.doors.shortcut && near(p, gates[3], 2))
-      return check('查看北门', () =>
-        this.talk('北门 · 泵房专用', '这边没有把手。锁舌和拉杆都装在门的另一边。'),
+    if (!this.doors.west && near(p, gates[0], 2))
+      return check('查看排班灯', () =>
+        this.note('两名门卫到岗后通行。已回收 ' + this.deliveries + ' / 2 张工牌。'),
       )
+    const pipe = pipePrompt(this)
+    if (pipe) return pipe
     if (!this.doors.back && near(p, gates[5], 2))
       return check('查看库门', () => this.note('门闩在失物库里面。'))
     return greet(this)
@@ -585,6 +574,7 @@ export class Shift {
   }
   private hit() {
     const p = this.player
+    if (strikePipe(this)) return
     this.combat.sweep(this)
     sweepParcel(this)
     uncover(this)
@@ -627,17 +617,7 @@ export class Shift {
       if (!e.alive || !inReach(e)) continue
       const a = direction(p, e)
       if ((this.aim !== null || !near(e, p, 0.85)) && Math.cos(p.facing - a) < -0.18) continue
-      e.hurt = 1
-      e.wind = 0
-      e.cooldown = 0.68
-      sound.enemyHit()
-      this.shake = 0.085
-      move(e, 0.52 * Math.sin(a), 0.52 * Math.cos(a), this.doors)
-      this.burst(e, '#ffcc50')
-      if (--e.hp <= 0) {
-        e.alive = false
-        this.spill(e)
-      }
+      hitSludge(this, e)
     }
   }
   sweep() {
@@ -668,7 +648,7 @@ export class Shift {
       return
     }
     if (!p.loaded) {
-      this.note(this.upgrade ? '拖把是干的。找点紫胶，按 F 吸附。' : '还没有拧水夹。')
+      this.note(this.upgrade ? '拖把是干的。靠近紫胶，点左键吸附。' : '还没有拧水夹。')
       return
     }
     p.loaded = false
@@ -690,8 +670,7 @@ export class Shift {
       if (this.combat.splash(this, spot, 'glue')) break
       const e = this.enemies.find((e) => e.alive && near(spot, e, 0.62))
       if (e) {
-        e.trapped = 3
-        e.wind = 0
+        trapSludge(e)
         break
       }
       if (
@@ -716,39 +695,12 @@ export class Shift {
     this.rollCooldown = 0.58
     sound.dodgeRoll()
   }
-  private stepEnemy(e: Enemy, dt: number) {
-    const p = this.player
-    if (!e.alive) return
-    e.hurt = Math.max(0, e.hurt - dt * 4)
-    e.cooldown = Math.max(0, e.cooldown - dt)
-    e.trapped = Math.max(0, e.trapped - dt)
-    e.move = 0
-    e.swing = 0
-    if (e.trapped || e.hurt) return
-    const d = distance(p, e)
-    if (e.wind > 0) {
-      e.wind = Math.max(0, e.wind - dt)
-      e.swing = 1 - e.wind / 0.62
-      if (!e.wind) {
-        e.cooldown = 1.35
-        if (d < 1.42 && !this.invulnerable && clearLine(e, p, this.doors)) {
-          this.damage(1)
-        }
-      }
-    } else if (d < 5.6 && clearLine(e, p, this.doors)) {
-      e.facing = direction(e, p)
-      if (d < 1.1 && !e.cooldown) e.wind = 0.62
-      else if (d > 0.85) {
-        e.move = 1
-        move(e, Math.sin(e.facing) * dt * 1.66, Math.cos(e.facing) * dt * 1.66, this.doors)
-      }
-    }
-  }
   tick(dt: number) {
     if (this.phase !== 'play' || this.dialogue) return
     const p = this.player
     if (!p.roll && this.aim !== null) p.facing = this.aim
     this.time += dt
+    playReply(this, dt)
     if (this.charge < 100) {
       const old = Math.floor(this.charge / 2)
       this.charge = Math.min(100, this.charge + dt * (this.has('lamp') ? 25 : 17))
@@ -787,11 +739,12 @@ export class Shift {
     }
     const area = areaAt(p.x, p.z)
     if (area && area.id !== this.room) {
+      if (this.room === 'lobby') this.knocks = ''
       this.room = area.id
       if (!this.visited.includes(this.room)) this.visited.push(this.room)
       this.progress()
     }
-    for (const e of this.enemies) this.stepEnemy(e, dt)
+    for (const e of this.enemies) stepSludge(this, e, dt)
     if (this.phase !== 'play') return
     this.combat.tick(this, dt)
     if (this.toast && (this.toastTime -= dt) <= 0) {

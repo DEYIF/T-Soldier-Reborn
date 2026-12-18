@@ -97,6 +97,12 @@ class SoundEngine {
     osc.stop(now + duration + 0.02);
   }
 
+  public knock(high: boolean) {
+    const pitch = high ? 784 : 294;
+    this.tone(pitch * 2, pitch * 1.93, 0.085, 'triangle', 0.09);
+    this.tone(pitch, pitch * 0.98, 0.46, 'sine', 0.18);
+  }
+
   public mopSweep() {
     this.tone(300, 480, 0.11, 'sine', 0.11);
     this.tone(520, 740, 0.1, 'triangle', 0.09, 0.05);

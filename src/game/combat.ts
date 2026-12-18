@@ -2,6 +2,7 @@ import { roomById, spawns, type Element, type Zone } from '../levels/castle.ts'
 import type { Point } from '../levels/layout.ts'
 import { blocked, clearLine, distance, move } from './collision.ts'
 import { sound } from './audio.ts'
+import { chase, laneLength, pursue } from './sludge.ts'
 import type { Shift } from './shift.ts'
 
 export const bossNames: Record<Zone, string> = {
@@ -68,6 +69,9 @@ function createFoe(s: (typeof spawns)[number], index: number) {
     hp: maxHp,
     name: bossNames[s.zone],
     home: { x: s.x, z: s.z },
+    mark: { x: s.x, z: s.z },
+    alert: 0,
+    exposed: 0,
     facing: 0,
     move: 0,
     hurt: 0,
@@ -152,7 +156,10 @@ export class Combat {
       g.winFight(f.id, f.boss ? f.zone : undefined)
       return
     }
-    if (!f.boss) return
+    if (!f.boss) {
+      f.alert = 3.25
+      return
+    }
     const ratio = f.hp / f.maxHp
     const phase = f.zone === 'core' ? (ratio <= 0.32 ? 2 : ratio <= 0.68 ? 1 : 0) : ratio <= 0.5 ? 1 : 0
     if (phase > f.phase) {
@@ -310,8 +317,18 @@ export class Combat {
     this.strike(g, f, damage, paint[el])
   }
 
-  private attack(g: Shift, f: Foe) {
-    const target = g.player
+  private attack(g: Shift, f: Foe, rush = 0) {
+    // The marksman and lobber lead a moving target. Turning back after the
+    // warning appears leaves a clear route to the shooter.
+    const lead = !f.boss && (f.kind === 2 || f.kind === 3) ? Math.hypot(g.dx, g.dz) : 0
+    const predicted = lead ? offset(g.player, Math.atan2(g.dx, g.dz), f.kind === 2 ? 1.38 : 0.88) : g.player
+    const target =
+      lead &&
+      !blocked(predicted.x, predicted.z, g.doors, 0.1) &&
+      clearLine(g.player, predicted, g.doors) &&
+      clearLine(f, predicted, g.doors)
+        ? predicted
+        : g.player
     const aim = angleTo(f, target)
     const cycle = f.cycle++
     const phase = f.phase
@@ -382,13 +399,16 @@ export class Combat {
     }
 
     if (!f.boss) {
+      f.facing = aim
       switch (f.kind) {
         case 0:
-          disc(f, 1.43)
+        case 1: {
+          const speed = f.kind ? 10 : 8.25
+          add('charge', f, aim, 0.67, wind, rush / speed, speed, rush)
+          f.windup = wind + rush / speed
+          f.recovery = f.windup + 1.16
           break
-        case 1:
-          beam(aim, 0.66, wind, true)
-          break
+        }
         case 2:
           volley(1, 0, 4.8)
           break
@@ -494,19 +514,36 @@ export class Combat {
       if (Math.floor(f.burn) < prev) this.strike(g, f, 1, paint.fire)
     }
     if (!f.hp || f.stun) return
+    if (!f.boss) {
+      f.exposed = remaining(f.exposed, dt)
+      if (f.windup && f.windup <= dt) f.exposed = f.kind < 2 ? 0.87 : 0.44
+    }
     f.windup = remaining(f.windup, dt)
     f.recovery = remaining(f.recovery, dt)
-    if (f.windup || d > (f.boss ? 11 : 7.6)) return
-    const aim = angleTo(f, g.player)
+    if (f.windup || f.exposed || (f.boss && d > 11)) return
+    const seen = f.boss || pursue(g, f, dt, d, 7.6, f.room === g.room)
+    if (!seen && (!f.alert || distance(f, f.mark) < 0.12)) return
+    const aim = angleTo(f, seen ? g.player : f.mark)
     f.facing = aim
-    const range = f.boss ? 7.1 : [1.14, 4.8, 6.3, 5.5, 5.85, 4.2][f.kind]
-    if (!f.recovery && d <= range && clearLine(f, g.player, g.doors)) {
-      this.attack(g, f)
+    const range = f.boss ? 7.1 : [2.47, 4.8, 6.3, 5.5, 5.85, 4.2][f.kind]
+    if (!f.recovery && seen && d <= range && (!f.boss || clearLine(f, g.player, g.doors))) {
+      const melee = !f.boss && f.kind < 2
+      const rush = melee ? laneLength(f, aim, f.kind ? 5.5 : 3.29, g.doors, roomById[f.room]) : 0
+      if (!melee || rush + 0.67 >= d) {
+        this.attack(g, f, rush)
+        return
+      }
+    }
+    const ranged = seen && !f.boss && f.kind >= 2
+    const stride = (f.boss ? 1.42 + f.phase * 0.2 : f.kind === 0 ? 2.21 : 1.69) * (f.glued ? 0.31 : 1)
+    if (!f.boss && !ranged) {
+      if (!seen || d > 0.82 || !f.recovery) {
+        chase(f, dt * stride, g.doors)
+        f.move = 1
+      }
       return
     }
-    const ranged = !f.boss && f.kind >= 2
-    const stride = (f.boss ? 1.42 + f.phase * 0.2 : f.kind === 0 ? 2.21 : 1.69) * (f.glued ? 0.31 : 1)
-    const separation = f.boss ? 1.31 : ranged ? 2.89 : 0.82
+    const separation = f.boss ? 1.31 : 2.89
     const advance = Math.min(1, Math.max(-0.64, (d - separation) * 1.55))
     const drift = ranged ? Math.sin(g.time * 1.91 + f.offset) * 0.72 : 0
     const dx = Math.sin(aim) * advance + Math.cos(aim) * drift
@@ -520,6 +557,21 @@ export class Combat {
     if (h.spent || !h.source.hp || distance(p, h) > 17) return false
     h.age += dt
     if (h.age < 0) return true
+    if (h.kind === 'charge' && !h.source.boss) {
+      const f = h.source
+      // Keep the path fixed, even if the player doubles back mid-charge.
+      const length = Math.min(h.length, h.age * h.speed)
+      const end = offset(h, h.angle, length)
+      if (blocked(end.x, end.z, g.doors)) return false
+      f.x = end.x
+      f.z = end.z
+      if (!g.invulnerable && distance(p, f) <= h.radius && clearLine(f, p, g.doors)) {
+        g.damage(h.damage)
+        f.windup = dt
+        return false
+      }
+      return h.age < h.lifetime
+    }
     if (h.age >= h.lifetime) return false
     const sin = Math.sin(h.angle),
       cos = Math.cos(h.angle)
@@ -580,7 +632,7 @@ export class Combat {
       const d = distance(f, g.player)
       if (d > 15) continue
       this.nearby.push(f)
-      if (f.room !== g.room) continue
+      if (f.room !== g.room && (f.boss || (!f.alert && !f.windup && !f.exposed))) continue
       this.stepFoe(g, f, dt, d)
       if (f.boss && f.hp) boss = f
     }

@@ -17,13 +17,14 @@ export function useInputController(game: Shift) {
     }
     function down(e: KeyboardEvent) {
       if (e.ctrlKey || e.altKey || e.metaKey) return
+      if (game.phase === 'story') return
       if (e.code === 'Tab' && game.phase !== 'title') e.preventDefault()
       if (e.target instanceof HTMLButtonElement && (e.code === 'Enter' || e.code === 'Space')) return
       const k = e.code
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft'].includes(k)) e.preventDefault()
       if (e.repeat) return
       if (game.phase === 'title') {
-        if (k === 'Enter') game.begin(!!game.readSave())
+        if (k === 'Enter') game.startGame()
         return
       }
       if (game.dialogue) {

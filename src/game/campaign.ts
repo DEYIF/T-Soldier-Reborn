@@ -151,12 +151,14 @@ function checkDoor(g: Shift, l: Lock) {
     else unlock(g, l)
   } else if (l.rule === 'all') g.note('需要七枚复生印 · 已取得 ' + g.crests.length + ' 枚')
   else if (l.rule.startsWith('seal:')) g.note('守卫还在运转。先取得' + l.label + '。')
-  else if (l.rule === 'start') g.note('复生部门禁 · 先把两位门卫送回岗位。')
+  else if (l.rule === 'start') g.note('压力过高。先把两位门卫送回复生舱，疏通回流泵。')
   else {
     const s = skills.find((s) => s.id === l.rule)!
     g.note(
       g.has(s.id)
-        ? '试试用 ' + s.key + ' ' + s.name + (matches[s.id] ? '，按 Q 甩向这里' : '')
+        ? matches[s.id]
+          ? '滚轮切换到' + s.name + '，对准这里点右键。'
+          : '试试用 ' + s.key + ' ' + s.name
         : '门上刻着「' + s.name + '」',
     )
   }
@@ -188,7 +190,7 @@ function useNode(g: Shift, n: Fixture) {
       if (elements.includes(n.data as Element)) g.element = n.data as Element
       sound.chestFanfare()
       g.charge = 100
-      g.talk('领到 ' + s.name + ' · ' + s.key, s.desc)
+      g.talk('领到 ' + s.name + ' · ' + (elements.includes(n.data as Element) ? '右键使用' : s.key), s.desc)
     } else if (n.kind === 'heart') {
       g.hp = g.maxHp
       sound.healChime()

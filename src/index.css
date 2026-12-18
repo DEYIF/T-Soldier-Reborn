@@ -80,7 +80,6 @@ button:focus-visible {
 .tools,
 .status,
 .task,
-.foot,
 .toast,
 .prompt {
   position: absolute;
@@ -103,7 +102,6 @@ button:focus-visible {
 .status,
 .task,
 .prompt,
-.foot,
 .toast {
   background: var(--glass);
   border: 1px solid #d5f8f22e;
@@ -235,7 +233,6 @@ h1 svg {
   padding-left: 10px;
 }
 .task,
-.foot,
 .prompt,
 .toast {
   left: 50%;
@@ -256,22 +253,6 @@ h1 svg {
   color: var(--yellow);
   letter-spacing: 0.08em;
 }
-.foot {
-  bottom: 2.6%;
-  padding: 9px 14px;
-}
-.keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 17px;
-  line-height: 1.5;
-  font-size: 13px;
-}
-.keys span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 kbd {
   font-family: inherit;
   font-size: 12px;
@@ -288,8 +269,8 @@ kbd {
 .prompt,
 .prompt:hover,
 .prompt:active {
-  bottom: 15%;
-  padding: 10px 18px;
+  bottom: 6%;
+  padding: 8px 16px;
   background: #ffda6a;
   color: #192936;
   transform: translateX(-50%);
@@ -415,9 +396,6 @@ section .minor {
   .menu {
     gap: 0.7em;
   }
-  .keys {
-    gap: 9px;
-  }
 }
 @media (max-aspect-ratio: 1.12) {
   .title {
@@ -454,9 +432,6 @@ section .minor {
   }
 }
 @media (max-width: 650px) {
-  .foot {
-    display: none;
-  }
   .player-gauges {
     max-width: 50vw;
   }
@@ -478,8 +453,7 @@ section .minor {
   }
 }
 @media (max-height: 540px) {
-  .badge,
-  .foot {
+  .badge {
     display: none;
   }
   .bill p {

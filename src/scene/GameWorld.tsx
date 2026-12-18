@@ -23,6 +23,9 @@ import { VfxLayer, Spill, Spot } from './VfxLayer'
 import { Battle } from './Battle'
 import { Fields } from './Fields'
 import { Works } from './Works'
+import { SludgeWarning } from './SludgeWarning'
+import { LobbyHardware } from './DoorParts'
+import { KnockPipes } from './KnockPipes'
 import { Traps } from './Traps'
 import { Parcels } from './Parcels'
 import { sound } from '../game/audio'
@@ -108,7 +111,7 @@ function Follow({ game }: { game: Shift }) {
     const ratio = size.width / size.height
     const p = game.player
     const c = center.current
-    if (game.phase === 'title') {
+    if (game.phase === 'title' || game.phase === 'story') {
       pointer.current = null
       const narrow = ratio < 1.12
       const scale = narrow ? Math.min(2, 1.2 / ratio) : 1
@@ -163,23 +166,6 @@ function Follow({ game }: { game: Shift }) {
   )
 }
 
-function Warning({ enemy }: { enemy: Shift['enemies'][number] }) {
-  const ring = useRef<T.Mesh>(null!)
-  useFrame(() => {
-    ring.current.visible = enemy.alive && (enemy.wind > 0 || enemy.trapped > 0)
-    if (!ring.current.visible) return
-    ring.current.position.set(enemy.x, 0.079, enemy.z)
-    ring.current.scale.setScalar(enemy.trapped ? 0.6 : 1.42)
-    ;(ring.current.material as T.MeshBasicMaterial).color.set(enemy.trapped ? '#d67fff' : '#ff5739')
-  })
-  return (
-    <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[0.91, 1, 32]} />
-      <meshBasicMaterial transparent opacity={0.84} />
-    </mesh>
-  )
-}
-
 function Crate() {
   return (
     <group>
@@ -210,12 +196,14 @@ function Cast({ game: g }: { game: Shift }) {
       <Parcels game={g} />
       <Battle game={g} />
       <Works game={g} />
+      <LobbyHardware game={g} />
+      <KnockPipes game={g} />
       <EnemyClay actor={g.porter} kind="porter" />
       <EnemyClay actor={g.foreman} kind="foreman" />
       {g.enemies.map((e, i) => (
         <group key={i}>
           <EnemyClay actor={e} kind="sludge" />
-          <Warning enemy={e} />
+          <SludgeWarning enemy={e} />
         </group>
       ))}
       {g.spills.map((s, i) => (
@@ -248,7 +236,7 @@ function Cast({ game: g }: { game: Shift }) {
 }
 
 export function GameWorld({ game: g }: { game: Shift; revision: number }) {
-  const title = g.phase === 'title'
+  const title = g.phase === 'title' || g.phase === 'story'
   return (
     <>
       <color attach="background" args={['#102937']} />
